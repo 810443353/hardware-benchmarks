@@ -8,7 +8,7 @@
 
 <!-- latest -->
 
-### 2026-12-18 14:03　四榜均无变化
+### 2026-12-18 14:07　四榜均无变化
 
 | 榜单 | 收录 | 本次变化 |
 | --- | ---: | --- |
@@ -17,7 +17,7 @@
 | 台式机 CPU | 186 款 | 无变化 |
 | 台式机 GPU | 83 款 | 无变化 |
 
-[查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/50236898878)
+[查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/50237420100)
 
 ## 历史记录
 
