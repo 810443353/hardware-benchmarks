@@ -1,5 +1,5 @@
 """Refresh all four ranking tables as a single validated snapshot."""
-from changelog import record
+from changelog import write_summary
 import datetime
 import html
 import json
@@ -105,13 +105,16 @@ def refresh(fetch=download):
             time.sleep(max(2, rules.crawl_delay(BOT) or 0))
         result.append(parse(kind, fetch(path), old[i]))
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+    write_summary(old, result, now.strftime("%Y-%m-%d %H:%M"))
+    if old == result:
+        return
     date = now.date()
-    after, n = re.subn(r"采集日期 \d{4}-\d\d-\d\d", lambda m: f"采集日期 {date}" if result != old else m[0], after)
+    after, n = re.subn(r"采集日期 \d{4}-\d\d-\d\d", f"采集日期 {date}", after)
     if n != 1:
         raise ValueError("Expected one snapshot date")
     encoded = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     updated = before + "const sets=" + encoded + ";\n" + after
-    page.write_text(record(updated, old, result, now.strftime("%Y-%m-%d %H:%M")))
+    page.write_text(updated)
 
 
 if __name__ == "__main__":
