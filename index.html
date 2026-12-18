@@ -16,8 +16,19 @@ small,footer,th,i{color:var(--muted)}td,th{border-color:var(--line)}th,tr:hover 
 #context{margin:0 22px 15px;display:block;line-height:1.7}
 .model{padding:0;border:none;font-weight:bold;font-size:15px;text-align:left;white-space:normal;overflow-wrap:anywhere;background:none}
 .model:hover{color:var(--accent);text-decoration:underline}
-dialog{width:min(620px,96%);max-height:90dvh}dialog p{display:grid;grid-template-columns:24% 1fr 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:13px;overflow-wrap:anywhere}dialog p>*{text-align:right}dialog p small{text-align:left}dialog p b{line-height:1.6}dialog em{display:block;color:var(--accent);font-size:12px;font-style:normal}dialog div{flex-wrap:wrap}#tray{background:var(--soft);padding:10px 15px;position:sticky;top:0;flex-wrap:wrap;gap:6px}article{overflow:clip}#tray:empty{display:none}#tray button{font-size:12px;padding:6px 8px}#tray button:last-child{margin-left:auto}#top{position:fixed;bottom:18px;right:12px;box-shadow:0 2px 10px #10223820}
+dialog{width:min(620px,96%);max-height:90dvh}dialog p{display:grid;grid-template-columns:24% 1fr 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:13px;overflow-wrap:anywhere}dialog p>*{text-align:right}dialog p small{text-align:left}dialog p b{line-height:1.6}dialog em{display:block;color:var(--accent);font-size:12px;font-style:normal}dialog div{flex-wrap:wrap}#tray{background:var(--soft);padding:10px 15px;position:sticky;top:0;flex-wrap:wrap;gap:6px}article{overflow:clip}#tray:empty{display:none}#tray button{font-size:12px;padding:6px 8px}#top{position:fixed;bottom:18px;right:12px;box-shadow:0 2px 10px #10223820}
 @media(max-width:760px){nav strong{font-size:16px}nav small{display:none}#theme{font-size:12px;padding:8px}#warn{font-size:13px;padding:10px 12px}#context{margin:0 12px 12px;font-size:12px}.model{font-size:13px}dialog{padding:15px;font-size:13px}dialog p small{font-size:12px}#tray button{max-width:46%}#brand{margin:0 auto 0 0}section svg{opacity:.1}aside .active:before{content:''}aside .active{box-shadow:inset 0 -3px #24cfaa}form{gap:4px}select,form button{padding:7px 4px}nav{gap:7px}}
+</style>
+<style>
+#tray .tray-actions{margin-left:auto;gap:10px}
+#tray .tray-actions button,.clear-picks{min-height:38px;max-width:none;white-space:nowrap;font-size:14px;font-weight:600;padding:8px 12px}
+.clear-picks{display:inline-flex;gap:6px;align-items:center;color:#a33130;border-color:#e6aaa5;background:#fff5f3}
+.dark .clear-picks{color:#ffb9b2;border-color:#955553;background:#40282e}
+.clear-picks:hover,.dark .clear-picks:hover{border-color:currentColor;text-decoration:underline}
+.tray-actions .view-pair{background:#087567;color:white;border-color:transparent}
+.pair-head{justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pair-head h2{margin:0;font-size:20px}
+@media(max-width:760px){#tray .tray-actions{width:100%;justify-content:space-between}#tray .tray-actions button,.clear-picks{min-height:42px;font-size:13px}.pair-head h2{font-size:17px}}
 </style>
 <header><nav><svg width="34" height="34"><rect width="34" height="34" rx="10" fill="#122338"/><path stroke="#53ecc2" stroke-width="4" d="M9 25V17M17 25V12M25 25V7"/></svg><strong>常见硬件跑分榜单</strong><small>CPU / GPU</small><button id="theme"></button></nav></header>
 <main><section><svg viewBox="0 0 480 160" id="art"></svg><b>HARDWARE BENCHMARKS</b><h1>电脑性能天梯榜</h1><div>选好设备类型，查跑分、比型号，看看差距有多大。</div></section>
@@ -48,6 +59,13 @@ function change(i){
  $('note').innerHTML='数据来源 · <a target="_blank" rel="noopener" href="https://nanoreview.net/en/'+(i%2?'gpu':'cpu')+'-list/'+(i>1?'laptop':'desktop')+'-'+(i%2?'graphics':'chips')+'-rating">NanoReview ↗</a>　采集日期 2026-12-18　仅收录所选消费级型号。<br>综合评分取自来源榜单。各项测试独立排序，缺失数据排在末尾，同分沿用来源顺序。'
  render()
 }
+const clearButton = `<button type="button" class="clear-picks" onclick="clearPicks()"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>清空对比</button>`
+function clearPicks(){
+ picks=[]
+ $('pop').close()
+ if(location.hash.includes(',')) history.replaceState(null,'','#'+t)
+ render()
+}
 function render(){
  const k=+$('metric').value,term=norm($('q').value)
  const rows=sets[t].filter(r=>(!$('brand').selectedIndex||r[1]==$('brand').value)&&[r[0],r[1]+r[0],key(r),({Qualcomm:'骁龙',AMD:'锐龙',Intel:'英特尔',NVIDIA:'英伟达'})[r[1]]+(r[0].replace(/^(Snapdragon|Ryzen)/,''))].some(x=>norm(x).includes(term))).sort((a,b)=>(+b[k]||0)-(+a[k]||0))
@@ -59,12 +77,12 @@ function render(){
  return `<tr><td><i>${r[k]==='-'?'–':j+1}</i></td><td><button class="model" onclick="details([sets[t][${id}]])">${r[0]}</button><small>${r[1]}</small></td><td><div>${fmt(r[k])}<span><b style="width:${100*(+r[k]||0)/max}%"></b></span></div></td>${extra.map(m=>'<td>'+fmt(r[m])+'</td>').join('')}<td><button class="${picks.includes(r)?'on':''}" onclick="togglePick(${id})" ${picks.length===2&&!picks.includes(r)?'disabled':''}>${picks.includes(r)?'✓ 已选':'+ 对比'}</button></td></tr>`
  }).join('')||'<tr><td colspan="6">未找到型号，请尝试缩短关键词或切换榜单。</td></tr>')+'</tbody>'
  $('compare').textContent='对比 ('+picks.length+'/2)';$('compare').disabled=picks.length!==2
- $('tray').innerHTML=picks.length?picks.map(r=>`<button onclick="togglePick(${sets[t].indexOf(r)})">${r[0]} ×</button>`).join('')+(picks.length===2?'<button onclick="details(picks)">查看对比</button>':'<small>再选一款</small>'):''
+ $('tray').innerHTML=picks.length?picks.map(r=>`<button onclick="togglePick(${sets[t].indexOf(r)})">${r[0]} ×</button>`).join('')+'<div class="tray-actions">'+clearButton+(picks.length===2?'<button class="view-pair" onclick="details(picks)">查看对比</button>':'<small>再选一款</small>')+'</div>':''
 }
 function togglePick(j){let r=sets[t][j];if(picks.includes(r))picks=picks.filter(x=>x!==r);else if(picks.length<2)picks.push(r);render()}
 function details(rs){
  const pair=rs.length===2
- $('pop').innerHTML='<h2>'+names[t]+(pair?' 对比':' 详情')+'</h2><small>'+(t%2?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(t?'2024':'2026'))+(pair?' · 右侧相对左侧的分数变化':'')+'</small><p><small>型号</small>'+rs.map(r=>'<b>'+r[0]+'</b>').join('')+'</p>'+fields.map((f,j)=>{
+ $('pop').innerHTML='<div class="pair-head"><h2>'+names[t]+(pair?' 对比':' 详情')+'</h2>'+(pair?clearButton:'')+'</div><small>'+(t%2?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(t?'2024':'2026'))+(pair?' · 右侧相对左侧的分数变化':'')+'</small><p><small>型号</small>'+rs.map(r=>'<b>'+r[0]+'</b>').join('')+'</p>'+fields.map((f,j)=>{
  let a=rs[0][j+2],b=rs[1]?.[j+2],diff=typeof a==='number'&&typeof b==='number'&&a>0?'<em>'+(b>a?'+':'')+((b/a-1)*100).toFixed(1)+'%</em>':''
  return '<p><small>'+f+'</small><b>'+fmt(a)+'</b>'+(pair?'<b>'+fmt(b)+diff+'</b>':'')+'</p>'
  }).join('')+(rs.some(r=>key(r).includes('spark'))?'<small>SPARK 的来源表厂商标注存在冲突，按产品链接归入 NVIDIA，分数仅供参考。</small>':'')+'<div>'+rs.map((r,i)=>'<a target="_blank" rel="noopener" href="https://nanoreview.net'+r.at(-1)+'">来源'+(pair?i+1:'')+' ↗</a>').join('')+'<button id="share">复制链接</button>'+(pair?'<button id="swap">交换位置</button>':'')+'<button onclick="document.querySelector(\'dialog\').close()">关闭</button></div>'
