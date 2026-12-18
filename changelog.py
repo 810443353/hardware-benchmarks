@@ -46,11 +46,35 @@ def write_summary(old, new, stamp):
     if old == new:
         status = "四榜均无变化"
     title = f"{stamp}　{status}"
-    summary = ["## " + title + "（北京时间）"]
+    table = ["| 榜单 | 收录 | 本次变化 |", "| --- | ---: | --- |"]
+    details = []
     for i, (nums, lines) in zip((2, 3, 0, 1), parts):
-        label = f"{NAMES[i]}（{len(new[i])} 款） · {caption(nums, lines)}"
-        summary.append("### " + label)
-        summary.extend("- " + line for line in lines)
+        table.append(f"| {NAMES[i]} | {len(new[i])} 款 | {caption(nums, lines)} |")
+        if lines:
+            details.append(f"#### {NAMES[i]}\n\n" + "\n".join("- " + line for line in lines))
+    body = "\n\n".join(["\n".join(table), *details])
+    run_id = os.getenv("GITHUB_RUN_ID")
+    if run_id:
+        body += f"\n\n[查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/{run_id})"
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as out:
-            out.write("\n\n".join(summary) + "\n")
+            out.write(f"## {title}（北京时间）\n\n{body}\n")
+    update_readme(title, body)
+
+
+def update_readme(title, body):
+    path = Path("README.md")
+    intro, rest = path.read_text().split("<!-- latest -->")
+    latest, rest = rest.split("## 历史记录")
+    history, tail = rest.split("<!-- end -->")
+    entries = history.split("<!-- entry -->")[1:]
+    if latest.strip():
+        previous, content = latest.strip().split("\n\n", 1)
+        previous = previous.removeprefix("### ")
+        # Keep the newest timestamp for consecutive unchanged checks on one day.
+        if not (previous[:10] == title[:10] and
+                previous.endswith("四榜均无变化") and title.endswith("四榜均无变化")):
+            entries.insert(0, f"\n<details>\n<summary>{previous}</summary>\n\n{content}\n\n</details>\n\n")
+    archive = "".join("<!-- entry -->" + entry for entry in entries[:52])
+    path.write_text(f"{intro}<!-- latest -->\n\n### {title}\n\n{body}\n\n"
+                    f"## 历史记录\n\n<!-- history -->\n{archive}<!-- end -->{tail}")
