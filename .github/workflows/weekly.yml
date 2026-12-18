@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: 检查四张榜单
-        run: python3 refresh.py
+        run: python3 refresh.py && python3 share_data.py
       - name: 保存变更并同步发布分支
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git diff --quiet -- index.html; then
-            git commit -m "更新硬件跑分 $(TZ=Asia/Shanghai date +%F)" -- index.html README.md
+          if ! git diff --quiet -- index.html s/data.json; then
+            git commit -m "更新硬件跑分 $(TZ=Asia/Shanghai date +%F)" -- index.html README.md s/data.json
             git push --atomic origin HEAD:main HEAD:gh-pages
           elif ! git diff --quiet -- README.md; then
             git commit -m "四榜均无变化，更新检查时间" -- README.md

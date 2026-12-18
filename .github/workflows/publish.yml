@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: mkdir public && cp index.html public/
+      - run: mkdir public && cp -r index.html s public/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

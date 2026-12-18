@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>硬件性能对比</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#17263b;font:15px/1.5 system-ui,sans-serif;--muted:#576981;--line:#e1e8ef;--panel:white;--soft:#f5f8fb;--a:#047865;--b:#365ec0;--down:#ae482e;--warn:#835412;--paper:#fff7e5}
+main{margin:4vh auto;max-width:740px;background:var(--panel);border-radius:20px;box-shadow:0 12px 44px #1327370c;padding:24px;font-variant-numeric:tabular-nums}
+header,.cards,.row{display:grid;align-items:center;gap:12px}
+header{grid-template-columns:1fr auto;margin-bottom:18px}
+h1{font-size:21px;margin:0}small,footer,.row>:first-child{color:var(--muted);font-size:13px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+article{--c:var(--a);background:color-mix(in srgb,var(--c) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 28%,transparent);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+article+article{--c:var(--b)}
+article b,article strong{color:var(--c)}
+article b{font-size:13px}h2{font-size:17px;line-height:1.35;margin:6px 0 12px;overflow-wrap:anywhere}
+.score{display:flex;align-items:center;gap:8px;margin-top:auto}strong{font-size:36px;line-height:1.2}
+p{text-align:center;font-weight:650;margin:14px 0}
+.row{grid-template-columns:23fr 26fr 26fr 25fr;text-align:center;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;gap:5px}
+.row>:first-child{text-align:left}.labels{background:var(--soft);font-size:13px;font-weight:600;border-radius:9px 9px 0 0}
+.a{color:var(--a)}.b{color:var(--b)}.down{color:var(--down)}
+aside{margin-top:16px;background:var(--paper);color:var(--warn);padding:10px 14px;border-radius:10px;font-size:13px}
+footer{margin-top:14px;text-align:center}
+@media(max-width:760px){main{margin:0 auto;border-radius:0;padding:18px 12px;min-height:100dvh}h1{font-size:18px}header{grid-template-columns:1fr;gap:2px;margin-bottom:12px}.cards{gap:8px}article{padding:10px}h2{font-size:14px}.row{padding:10px 4px;font-size:13px}strong{font-size:29px}small,footer,.labels,.row>:first-child{font-size:12px}}
+@media(prefers-color-scheme:dark){body{background:#0d1727;color:#edf5ff;--panel:#192538;--soft:#202f44;--muted:#acbed3;--line:#304055;--a:#58e3c2;--b:#9dbbff;--down:#ffa78f;--warn:#f1cf8b;--paper:#392f20}}
+</style>
+<main>正在加载对比数据…</main>
+<script>
+const main=document.querySelector('main')
+const fmt=v=>v==='-'?'暂无':typeof v==='number'?v.toLocaleString('en-US'):v
+function show([t,dateA,a],[other,dateB,b]){
+ if(t!==other)throw Error()
+ const laptop=t>=2,gpu=t%2
+ const title=(laptop?'笔记本':'台式机')+(gpu?' GPU':' CPU')+' 对比'
+ const labels=gpu?['游戏评分','Time Spy','渲染评分','OpenCL','TFLOPS',...(laptop?['能效']:[])]:['单核','多核',...(laptop?['CPU 性能','核显','能效']:[]),'核心数','TDP','三级缓存']
+ const test=gpu?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(laptop?'2024':'2026')
+ const gap=b[2]-a[2]
+ const cards=[a,b].map(([name,brand,score],i)=>`<article><b>${i?'B':'A'} · ${brand}</b><h2>${name}</h2><div class="score"><strong>${score}</strong><small>综合评分</small></div></article>`).join('')
+ const rows=labels.map((label,j)=>{
+  const x=a[j+3],y=b[j+3]
+  const score=typeof x==='number'&&typeof y==='number'&&!['核心数','TDP','三级缓存'].includes(label)
+  const d=score&&x>0?(y-x)*100/x:null
+  const delta=d===null?'—':d===0?'持平':(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%'
+  return `<div class="row"><span>${label}</span><b class="${score&&x>y?'a':''}">${fmt(x)}</b><b class="${score&&y>x?'b':''}">${fmt(y)}</b><span class="${d>0?'a':d<0?'down':''}">${delta}</span></div>`
+ }).join('')
+ document.title=a[0]+' 与 '+b[0]+' 性能对比'
+ main.innerHTML=`<header><h1>${title}</h1><small>${test}</small></header>
+ <div class="cards">${cards}</div><p>${gap?(gap>0?'B':'A')+' 的综合评分高出 '+Math.abs(gap)+' 分':'两款综合评分相同'}</p>
+ <div class="row labels"><span>指标</span><b class="a">A · 基准</b><b class="b">B</b><span>B 相对 A</span></div>${rows}
+ ${laptop?`<aside>⚠️ 受散热能力和功耗设置影响，同款${gpu?'显卡':'处理器'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</aside>`:''}
+ ${[a,b].some(r=>r.at(-1).includes('spark'))?'<aside>SPARK 来源表的厂商标注存在冲突，分数仅供参考。</aside>':''}
+ <footer>数据来源 · NanoReview<br>采集日期　${dateA===dateB?dateA:'A '+dateA+' ／ B '+dateB}</footer>`
+}
+async function load(){
+ const code=location.search.slice(1)
+ const invalid='对比链接无效，请向发送人索取完整链接。'
+ if(!/^[0-9a-z]{6}$/.test(code)){main.textContent=invalid;return}
+ try{
+  const res=await fetch('data.json',{cache:'no-cache'})
+  if(!res.ok)throw Error()
+  const records=await res.json()
+  const a=records[parseInt(code.slice(0,3),36)],b=records[parseInt(code.slice(3),36)]
+  if(!a||!b||a===b||a[0]!==b[0]){main.textContent=invalid;return}
+  show(a,b)
+ }catch{main.textContent='对比数据暂时无法加载，请稍后刷新页面。'}
+}
+load()
+</script>
+</html>
