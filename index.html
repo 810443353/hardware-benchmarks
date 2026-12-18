@@ -75,6 +75,7 @@ body:has(dialog[open]){overflow:hidden}
 .comparison .numbers{display:block;overflow:auto;overscroll-behavior:contain;min-height:0}
 .comparison .tools-bottom{border-top:1px solid var(--line)}
 #pop.comparison #share{background:#087567;color:white;border-color:transparent}
+.comparison .power-note{flex:none;padding:8px 14px;background:var(--warn);color:var(--ink);border-top:1px solid var(--edge);font-size:13px;line-height:1.5;text-align:center}
 .comparison .footnote{display:block;padding:8px 20px}
 @media(max-width:700px){
  #tray{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
@@ -95,7 +96,7 @@ body:has(dialog[open]){overflow:hidden}
  .comparison button{padding:7px}
  .comparison .verdict{font-size:13px;padding:9px 0}
 }
-@media(min-width:701px) and (max-height:700px){.comparison .metric-row{padding-block:7px}.comparison .bar,.comparison .tools-bottom{padding-block:10px}.comparison .verdict{padding:9px 0}}
+@media(min-width:701px) and (max-height:700px){.comparison .metric-row{padding-block:6px}.comparison .bar,.comparison .tools-bottom{padding-block:10px}.comparison .verdict{padding:9px 0}}
 @media(max-height:500px){#pop.comparison[open]{display:block;overflow:auto}.comparison .numbers{overflow:visible}}
 </style>
 <header><nav><svg width="34" height="34"><rect width="34" height="34" rx="10" fill="#122338"/><path stroke="#53ecc2" stroke-width="4" d="M9 25V17M17 25V12M25 25V7"/></svg><strong>常见硬件跑分榜单</strong><small>CPU / GPU</small><button id="theme"></button></nav></header>
@@ -170,6 +171,7 @@ function details(rs){
   <div class="versus">${cards}</div><div class="verdict">${headline}</div>
   <div class="metric-row labels"><small>指标</small><small>A · 基准</small><small>B</small><small>B 相对 A</small></div>
   <div class="numbers" tabindex="0">${metrics}<small class="footnote">${test} · 点击厂商名查看来源</small>${warning}</div>
+  ${t>=2?`<small class="power-note">⚠️ 受散热能力和功耗设置影响，同款${t===2?'处理器':'显卡'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</small>`:''}
   <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="share">复制链接</button></div></div>`
   pop.querySelector('.close-x').onclick=()=>pop.close()
  }else{
