@@ -74,7 +74,6 @@ body:has(dialog[open]){overflow:hidden}
 .labels small:nth-child(3){color:var(--b)}
 .comparison .numbers{display:block;overflow:auto;overscroll-behavior:contain;min-height:0}
 .comparison .tools-bottom{border-top:1px solid var(--line)}
-#pop.comparison #share{background:#087567;color:white;border-color:transparent}
 .comparison .power-note{flex:none;padding:8px 14px;background:var(--warn);color:var(--ink);border-top:1px solid var(--edge);font-size:13px;line-height:1.5;text-align:center}
 .comparison .footnote{display:block;padding:8px 20px}
 @media(max-width:700px){
@@ -101,7 +100,6 @@ body:has(dialog[open]){overflow:hidden}
 </style>
 <style>
 #forward{background:#087567;color:white;border-color:transparent;font-weight:bold}
-#pop.comparison #share{background:var(--panel);color:inherit;border-color:var(--line)}
 @media(max-width:520px){
  .comparison .tools-bottom{gap:4px;padding:8px 6px}
  .comparison .tools-bottom div{gap:4px}
@@ -183,13 +181,12 @@ function details(rs){
   <div class="metric-row labels"><small>指标</small><small>A · 基准</small><small>B</small><small>B 相对 A</small></div>
   <div class="numbers" tabindex="0">${metrics}<small class="footnote">${test} · 点击厂商名查看来源</small>${warning}</div>
   ${t>=2?`<small class="power-note">⚠️ 受散热能力和功耗设置影响，同款${t===2?'处理器':'显卡'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</small>`:''}
-  <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="share">复制链接</button><button id="forward" title="复制只展示这两款产品的短链接">转发对比</button></div></div>`
+  <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="forward" title="复制只展示这两款产品的短链接">转发对比</button></div></div>`
   pop.querySelector('.close-x').onclick=()=>pop.close()
  }else{
-  pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2></div><small>${test}</small><p><small>型号</small><b>${rs[0][0]}</b></p>${fields.map((f,j)=>'<p><small>'+f+'</small><b>'+fmt(rs[0][j+2])+'</b></p>').join('')}${warning}<div>${source(rs[0],'来源')}<button id="share">复制链接</button><button onclick="this.closest('dialog').close()">关闭</button></div>`
+  pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2></div><small>${test}</small><p><small>型号</small><b>${rs[0][0]}</b></p>${fields.map((f,j)=>'<p><small>'+f+'</small><b>'+fmt(rs[0][j+2])+'</b></p>').join('')}${warning}<div>${source(rs[0],'来源')}<button onclick="this.closest('dialog').close()">关闭</button></div>`
  }
  pop.scrollTop=0
- $('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+[t,...rs.map(key)].join(',');try{await navigator.clipboard.writeText(url);$('share').textContent='已复制'}catch{prompt('复制链接',url)}}
  if(pair){
   $('swap').onclick=()=>details([...rs].reverse())
   $('forward').onclick=async e=>{
