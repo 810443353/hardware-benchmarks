@@ -195,7 +195,7 @@ function details(rs){
   $('forward').onclick=async e=>{
    const button=e.currentTarget
    const code=rs.map(r=>shareIds[t][sets[t].indexOf(r)].toString(36).padStart(3,'0')).join('')
-   const link=new URL('s/?'+code,location.href).href
+   const link='https://pcscore.github.io/?'+code
    try{
     await navigator.clipboard.writeText(link)
     button.textContent='已复制'
