@@ -23,9 +23,31 @@ p{text-align:center;font-weight:650;margin:14px 0}
 .a{color:var(--a)}.b{color:var(--b)}.down{color:var(--down)}
 aside{margin-top:16px;background:var(--paper);color:var(--warn);padding:10px 14px;border-radius:10px;font-size:13px}
 footer{margin-top:14px;text-align:center}
-@media(max-width:760px){main{margin:0 auto;border-radius:0;padding:18px 12px;min-height:100dvh}h1{font-size:18px}header{grid-template-columns:1fr;gap:2px;margin-bottom:12px}.cards{gap:8px}article{padding:10px}h2{font-size:14px}.row{padding:10px 4px;font-size:13px}strong{font-size:29px}small,footer,.labels,.row>:first-child{font-size:12px}}
-@media(prefers-color-scheme:dark){body{background:#0d1727;color:#edf5ff;--panel:#192538;--soft:#202f44;--muted:#acbed3;--line:#304055;--a:#58e3c2;--b:#9dbbff;--down:#ffa78f;--warn:#f1cf8b;--paper:#392f20}}
+@media(max-width:760px){main{margin:0 auto;border-radius:0;padding:18px 12px;min-height:100dvh}h1{font-size:18px}header{gap:8px;margin-bottom:12px}.cards{gap:8px}article{padding:10px}h2{font-size:14px}.row{padding:10px 4px;font-size:13px}strong{font-size:29px}small,footer,.labels,.row>:first-child{font-size:12px}}
+#theme{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#theme:hover{border-color:var(--a)}
+#theme:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+#theme::before{content:"☾";font-size:18px;line-height:1}
+.dark #theme::before{content:"☀"}
+.dark{color-scheme:dark}
+.dark body{background:#0d1727;color:#edf5ff;--panel:#192538;--soft:#202f44;--muted:#acbed3;--line:#304055;--a:#58e3c2;--b:#9dbbff;--down:#ffa78f;--warn:#f1cf8b;--paper:#392f20}
 </style>
+<script>
+const systemTheme=matchMedia('(prefers-color-scheme: dark)')
+let preference
+try{preference=localStorage.getItem('pcscore-theme')}catch{}
+function applyTheme(){
+ const dark=preference?preference==='dark':systemTheme.matches
+ document.documentElement.classList.toggle('dark',dark)
+ const button=document.getElementById('theme')
+ if(button){
+  button.textContent=dark?'浅色模式':'深色模式'
+  button.setAttribute('aria-label','切换到'+button.textContent)
+ }
+}
+applyTheme()
+systemTheme.addEventListener?.('change',applyTheme)
+</script>
 <main>正在加载对比数据…</main>
 <script>
 const main=document.querySelector('main')
@@ -46,12 +68,18 @@ function show([t,dateA,a],[other,dateB,b]){
   return `<div class="row"><span>${label}</span><b class="${score&&x>y?'a':''}">${fmt(x)}</b><b class="${score&&y>x?'b':''}">${fmt(y)}</b><span class="${d>0?'a':d<0?'down':''}">${delta}</span></div>`
  }).join('')
  document.title=a[0]+' 与 '+b[0]+' 性能对比'
- main.innerHTML=`<header><h1>${title}</h1><small>${test}</small></header>
+ main.innerHTML=`<header><div><h1>${title}</h1><small>${test}</small></div><button type="button" id="theme"></button></header>
  <div class="cards">${cards}</div><p>${gap?(gap>0?'B':'A')+' 的综合评分高出 '+Math.abs(gap)+' 分':'两款综合评分相同'}</p>
  <div class="row labels"><span>指标</span><b class="a">A · 基准</b><b class="b">B</b><span>B 相对 A</span></div>${rows}
  ${laptop?`<aside>⚠️ 受散热能力和功耗设置影响，同款${gpu?'显卡':'处理器'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</aside>`:''}
  ${[a,b].some(r=>r.at(-1).includes('spark'))?'<aside>SPARK 来源表的厂商标注存在冲突，分数仅供参考。</aside>':''}
  <footer>数据来源 · NanoReview<br>采集日期　${dateA===dateB?dateA:'A '+dateA+' ／ B '+dateB}</footer>`
+ applyTheme()
+ document.getElementById('theme').onclick=()=>{
+  preference=document.documentElement.classList.contains('dark')?'light':'dark'
+  applyTheme()
+  try{localStorage.setItem('pcscore-theme',preference)}catch{}
+ }
 }
 async function load(){
  const code=location.search.slice(1)
