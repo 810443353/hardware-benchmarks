@@ -1,6 +1,6 @@
 # 常见硬件跑分榜单
 
-[打开跑分网站](https://810443353.github.io/hardware-benchmarks/) · [查看任务运行记录](https://github.com/810443353/hardware-benchmarks/actions/workflows/weekly.yml)
+[打开跑分网站](https://810443353.github.io/hardware-benchmarks/37a9b1cfd1.html) · [查看任务运行记录](https://github.com/810443353/hardware-benchmarks/actions/workflows/weekly.yml)
 
 每周一北京时间 08:00 检查 NanoReview 的四张榜单。下方显示最近一次成功检查的结果，跑分变化按「原值 → 新值」显示。移出表示该型号不再出现在本次收录范围内。
 

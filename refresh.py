@@ -87,7 +87,7 @@ def parse(kind, source, old):
 
 
 def refresh(fetch=download):
-    page = Path("index.html")
+    page = Path("37a9b1cfd1.html")
     before, data = page.read_text().split("const sets=", 1)
     raw, after = data.split(";\n", 1)
     old = json.loads(raw)

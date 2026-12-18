@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 def build():
-    page = Path("index.html")
+    page = Path("37a9b1cfd1.html")
     source = page.read_text()
     data = json.loads(source.split("const sets=", 1)[1].split(";\n", 1)[0])
     date = re.search(r"采集日期 (\d{4}-\d\d-\d\d)", source)[1]
