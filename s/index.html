@@ -69,9 +69,10 @@ function show([t,dateA,a],[other,dateB,b]){
  }).join('')
  document.title=a[0]+' 与 '+b[0]+' 性能对比'
  main.innerHTML=`<header><div><h1>${title}</h1><small>${test}</small></div><button type="button" id="theme"></button></header>
- <div class="cards">${cards}</div><p>${gap?(gap>0?'B':'A')+' 的综合评分高出 '+Math.abs(gap)+' 分':'两款综合评分相同'}</p>
- <div class="row labels"><span>指标</span><b class="a">A · 基准</b><b class="b">B</b><span>B 相对 A</span></div>${rows}
+ <div class="cards">${cards}</div>
  ${laptop?`<aside>⚠️ 受散热能力和功耗设置影响，同款${gpu?'显卡':'处理器'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</aside>`:''}
+ <p>${gap?(gap>0?'B':'A')+' 的综合评分高出 '+Math.abs(gap)+' 分':'两款综合评分相同'}</p>
+ <div class="row labels"><span>指标</span><b class="a">A · 基准</b><b class="b">B</b><span>B 相对 A</span></div>${rows}
  ${[a,b].some(r=>r.at(-1).includes('spark'))?'<aside>SPARK 来源表的厂商标注存在冲突，分数仅供参考。</aside>':''}
  <footer>数据来源 · NanoReview<br>采集日期　${dateA===dateB?dateA:'A '+dateA+' ／ B '+dateB}</footer>`
  applyTheme()
