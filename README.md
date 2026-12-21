@@ -8,7 +8,36 @@
 
 <!-- latest -->
 
-### 2026-12-18 14:07　四榜均无变化
+### 2026-12-21 11:48　数据调整 7 款
+
+| 榜单 | 收录 | 本次变化 |
+| --- | ---: | --- |
+| 笔记本 CPU | 172 款 | 数据调整 6 款 |
+| 笔记本 GPU | 105 款 | 无变化 |
+| 台式机 CPU | 186 款 | 数据调整 1 款 |
+| 台式机 GPU | 83 款 | 无变化 |
+
+#### 笔记本 CPU
+
+- Ryzen AI Max 390 · 综合评分 76 → 74，多核 1361 → 1402，CPU 性能 73 → 70
+- Ryzen 9 7945HX3D · 能效 69 → 68
+- Core 9 270H · 综合评分 60 → 61，多核 910 → 990，CPU 性能 59 → 61
+- Snapdragon X Plus (X1P-66-100) · 多核 826 → 876
+- Snapdragon X Plus (X1P-64-100) · 多核 855 → 795
+- Core 7 240H · 多核 830 → 910
+
+#### 台式机 CPU
+
+- Core Ultra 9 285 · 综合评分 77 → 83
+
+[查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/50723634575)
+
+## 历史记录
+
+<!-- history -->
+<!-- entry -->
+<details>
+<summary>2026-12-18 14:07　四榜均无变化</summary>
 
 | 榜单 | 收录 | 本次变化 |
 | --- | ---: | --- |
@@ -19,9 +48,8 @@
 
 [查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/50237420100)
 
-## 历史记录
+</details>
 
-<!-- history -->
 <!-- entry -->
 <details>
 <summary>2026-12-18 13:54　新增 1 款 · 移出 2 款 · 数据调整 46 款</summary>
