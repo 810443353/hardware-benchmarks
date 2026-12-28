@@ -8,7 +8,46 @@
 
 <!-- latest -->
 
-### 2026-12-21 11:48　数据调整 7 款
+### 2026-12-28 12:33　数据调整 17 款
+
+| 榜单 | 收录 | 本次变化 |
+| --- | ---: | --- |
+| 笔记本 CPU | 172 款 | 数据调整 16 款 |
+| 笔记本 GPU | 105 款 | 无变化 |
+| 台式机 CPU | 186 款 | 数据调整 1 款 |
+| 台式机 GPU | 83 款 | 无变化 |
+
+#### 笔记本 CPU
+
+- Core Ultra 9 290HX Plus · 能效 77 → 76
+- Core Ultra 7 270HX Plus · 能效 77 → 76
+- Core i9 13980HX · 能效 54 → 53
+- Core i9 13950HX · 能效 54 → 53
+- Core i9 13900HX · 综合评分 68 → 67，能效 54 → 53
+- Snapdragon X Elite (X1E-80-100) · 能效 81 → 80
+- Core 7 250H · 能效 64 → 63
+- Core i7 13850HX · 能效 54 → 53
+- Core 9 270H · 能效 64 → 63
+- Snapdragon X Elite (X1E-78-100) · 能效 81 → 80
+- Core i7 13700HX · 能效 54 → 53
+- Core i7 13650HX · 能效 54 → 53
+- Core 7 240H · 能效 64 → 63
+- Core 5 220H · 能效 64 → 63
+- Core i5 13500HX · 能效 54 → 53
+- Core 5 210H · 综合评分 51 → 50，能效 64 → 63
+
+#### 台式机 CPU
+
+- Core Ultra 5 225 · 综合评分 66 → 65
+
+[查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/52225016792)
+
+## 历史记录
+
+<!-- history -->
+<!-- entry -->
+<details>
+<summary>2026-12-21 11:48　数据调整 7 款</summary>
 
 | 榜单 | 收录 | 本次变化 |
 | --- | ---: | --- |
@@ -32,9 +71,8 @@
 
 [查看本次运行](https://github.com/810443353/hardware-benchmarks/actions/runs/50723634575)
 
-## 历史记录
+</details>
 
-<!-- history -->
 <!-- entry -->
 <details>
 <summary>2026-12-18 14:07　四榜均无变化</summary>
