@@ -113,6 +113,20 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-height:540px){#pop.comparison[open]{display:block;overflow:auto}.comparison .numbers{overflow:visible}}
 </style>
 <style>
+#list .model{display:grid;grid-template-columns:var(--badge) minmax(0,1fr);align-items:center;column-gap:10px;line-height:1.35;--badge:38px}
+#list .model canvas{width:var(--badge);height:auto}
+#list .model small{margin-top:1px;font-size:.9em;font-weight:500}
+#list tr>:nth-child(2){width:34%}
+@media(max-width:760px){
+ #list .model{--badge:32px;column-gap:7px}
+ #list tr>:nth-child(2){width:49%}
+ #list tr>:nth-child(3){width:20%}
+}
+@media(max-width:380px){
+ #list th:nth-child(3){font-size:11px;padding-inline:1px}
+ #list .model{--badge:28px;column-gap:5px}
+ #list :is(td,th){padding-inline:4px}
+}
 #copyImage{color:var(--accent);background:var(--soft);font-weight:bold}
 #forward{background:#087567;color:white;border-color:transparent;font-weight:bold}
 @media(max-width:520px){
@@ -159,6 +173,19 @@ function clearPicks(){
  if(location.hash.includes(',')) history.replaceState(null,'','#'+t)
  render()
 }
+// Reuse each row's badge when filtering, sorting or changing the comparison.
+const listBadges=new WeakMap()
+function listBadge(row){
+ if(!listBadges.has(row)){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=108
+  canvas.setAttribute('role','img')
+  canvas.setAttribute('aria-label',row[1])
+  drawBadge(canvas.getContext('2d'),row,0,0,canvas.width)
+  listBadges.set(row,canvas)
+ }
+ return listBadges.get(row)
+}
 function render(){
  const k=+$('metric').value,term=norm($('q').value)
  const rows=sets[t].filter(r=>(!$('brand').selectedIndex||r[1]==$('brand').value)&&[r[0],r[1]+r[0],key(r),({Qualcomm:'骁龙',AMD:'锐龙',Intel:'英特尔',NVIDIA:'英伟达'})[r[1]]+(r[0].replace(/^(Snapdragon|Ryzen)/,''))].some(x=>norm(x).includes(term))).sort((a,b)=>(+b[k]||0)-(+a[k]||0))
@@ -167,8 +194,9 @@ function render(){
  $('context').textContent=rows.length+' 款 · 按筛选结果排名 · '+(t%2?'Time Spy 为 3DMark 跑分，游戏评分不代表帧率。':'Cinebench '+(t?'2024':'2026')+' 单核与多核分数仅限同版本比较。')+' 点击型号查看详情。'
  $('list').innerHTML='<thead><tr>'+['排名','型号',fields[k-2]+' ↓',...extra.map(x=>fields[x-2]),'对比'].map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map((r,j)=>{
  const id=sets[t].indexOf(r)
- return `<tr><td><i>${r[k]==='-'?'–':j+1}</i></td><td><button class="model" onclick="details([sets[t][${id}]])">${r[0]}</button><small>${r[1]}</small></td><td><div>${fmt(r[k])}<span><b style="width:${100*(+r[k]||0)/max}%"></b></span></div></td>${extra.map(m=>'<td>'+fmt(r[m])+'</td>').join('')}<td><button class="${picks.includes(r)?'on':''}" onclick="togglePick(${id})" ${picks.length===2&&!picks.includes(r)?'disabled':''}>${picks.includes(r)?'✓ 已选':'+ 对比'}</button></td></tr>`
+ return `<tr><td><i>${r[k]==='-'?'–':j+1}</i></td><td><button class="model" onclick="details([sets[t][${id}]])"><b>${r[0].replace(/ (\(.*\))$/,'<small>$1</small>')}</b></button></td><td><div>${fmt(r[k])}<span><b style="width:${100*(+r[k]||0)/max}%"></b></span></div></td>${extra.map(m=>'<td>'+fmt(r[m])+'</td>').join('')}<td><button class="${picks.includes(r)?'on':''}" onclick="togglePick(${id})" ${picks.length===2&&!picks.includes(r)?'disabled':''}>${picks.includes(r)?'✓ 已选':'+ 对比'}</button></td></tr>`
  }).join('')||'<tr><td colspan="6">未找到型号，请尝试缩短关键词或切换榜单。</td></tr>')+'</tbody>'
+ $('list').querySelectorAll('.model').forEach((button,j)=>button.prepend(listBadge(rows[j])))
  $('compare').textContent='对比 ('+picks.length+'/2)';$('compare').disabled=picks.length!==2
  $('tray').innerHTML=picks.length?picks.map(r=>`<button title="移除 ${r[0]}" onclick="togglePick(${sets[t].indexOf(r)})"><strong>${r[0]}</strong></button>`).join('')+'<div class="tray-actions">'+clearButton+(picks.length===2?'<button class="view-pair" onclick="details(picks)">查看对比</button>':'<small>再选一款</small>')+'</div>':''
 }
