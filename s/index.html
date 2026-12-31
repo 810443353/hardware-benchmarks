@@ -58,6 +58,15 @@ footer{margin-top:14px;text-align:center}
 .dark #theme::before{content:"☀"}
 .dark{color-scheme:dark}
 .dark body{background:#0d1727;color:#edf5ff;--panel:#192538;--soft:#202f44;--muted:#acbed3;--line:#304055;--a:#58e3c2;--b:#9dbbff;--down:#ffa78f;--warn:#f1cf8b;--paper:#392f20}
+.cards article{padding:clamp(9px,2.8vw,16px);min-height:0;display:grid;grid-template-rows:1fr auto auto;gap:9px;min-width:0}
+.identity{display:flex;align-items:center;gap:8px;min-width:0;align-self:center}
+.identity canvas{width:clamp(36px,10.3vw,54px);height:auto;flex:none}
+.identity h2{font-size:clamp(14px,3.6vw,18px);line-height:1.32;letter-spacing:-.2px;margin:0;min-width:0;text-wrap:pretty}
+.identity h2 span{display:block;color:var(--muted);font-size:.86em;margin-top:3px;font-weight:500}
+.cards .score{margin:0}.track{display:flex;align-items:center;gap:7px}
+.track .meter{margin:0;flex:1;height:4px}
+.track b{font:700 12px Arial}
+@media(max-width:360px){.cards{gap:7px}.identity{gap:5px}.identity canvas{width:32px}.identity h2{font-size:13px}.cards article{padding:8px}}
 </style>
 <script>
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
@@ -79,6 +88,92 @@ systemTheme.addEventListener?.('change',applyTheme)
 <script>
 const main=document.querySelector('main')
 const fmt=v=>v==='-'?'暂无':typeof v==='number'?v.toLocaleString('en-US'):v
+// Locally drawn series badges. Only label a generation when it follows from the model.
+function drawBadge(ctx,[name,brand],x,y,size){
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(size/144,size/144)
+ ctx.beginPath()
+ if(ctx.roundRect)ctx.roundRect(0,0,144,144,8)
+ else ctx.rect(0,0,144,144)
+ ctx.clip()
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ function gradient(...colors){
+  const g=ctx.createLinearGradient(0,144,144,0)
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))
+  ctx.fillStyle=g
+  ctx.fillRect(0,0,144,144)
+ }
+ function label(value,cy,px,color='#fff',weight=700,cx=72,max=128){
+  ctx.font=weight+' '+px+'px Arial,sans-serif'
+  ctx.fillStyle=color
+  ctx.fillText(value,cx,cy,max)
+ }
+ function band(text,bg,fg='#fff'){
+  ctx.fillStyle=bg
+  ctx.fillRect(0,110,144,34)
+  label(text,129,23,fg)
+ }
+ function wordmark(path,left,top,scale){
+  ctx.save()
+  ctx.translate(left,top)
+  ctx.scale(scale,scale)
+  ctx.fillStyle='#fff'
+  ctx.fill(new Path2D(path))
+  ctx.restore()
+ }
+ if(brand==='Intel'){
+  const ultra=name.match(/^Core Ultra (X?[3579]) (\d)\d\d/)
+  const tier=name.match(/^Core (i?[3579])\b/)
+  gradient('#02040b','#030c31',ultra?'#101582':'#016db7')
+  ctx.fillStyle='#4cd4ff'
+  for(let i=0;i<4;i++)for(let j=0;j<2+i;j++)ctx.fillRect(87+i*13,15+j*13,5,5)
+  if(ultra)label('Series '+ultra[2],23,17,'#93e6ff',600,45,72)
+  wordmark('M0 2h28v28H0z M27.4,148.5V47.3H0.8v101.2H27.4z M204.2,149.5v-24.8c-3.9,0-7.2-0.2-9.6-0.6c-2.8-0.4-4.9-1.4-6.3-2.8  c-1.4-1.4-2.3-3.4-2.8-6c-0.4-2.5-0.6-5.8-0.6-9.8V70.1h19.3V47.3h-19.3V7.8h-26.7v97.9c0,8.3,0.7,15.3,2.1,20.9  c1.4,5.5,3.8,10,7.1,13.4s7.7,5.8,13,7.3c5.4,1.5,12.2,2.2,20.3,2.2L204.2,149.5L204.2,149.5z M357,148.5V0h-26.7v148.5H357z   M132.5,57.2c-7.4-8-17.8-12-31-12c-6.4,0-12.2,1.3-17.5,3.9c-5.2,2.6-9.7,6.2-13.2,10.8l-1.5,1.9v-1.7V47.3H43v101.2h26.5V94.6v3.7  c0-0.6,0-1.2,0-1.8c0.3-9.5,2.6-16.5,7-21c4.7-4.8,10.4-7.2,16.9-7.2c7.7,0,13.6,2.4,17.5,7c3.8,4.6,5.8,11.1,5.8,19.4l0,0v0.2l0,0  l0,0v53.5h26.9V91C143.7,76.6,139.9,65.2,132.5,57.2z M316.5,97.7c0-7.3-1.3-14.1-3.8-20.5c-2.6-6.3-6.2-11.9-10.7-16.7  c-4.6-4.8-10.1-8.5-16.5-11.2s-13.5-4-21.2-4c-7.3,0-14.2,1.4-20.6,4.1c-6.4,2.8-12,6.5-16.7,11.2s-8.5,10.3-11.2,16.7  c-2.8,6.4-4.1,13.3-4.1,20.6c0,7.3,1.3,14.2,3.9,20.6c2.6,6.4,6.3,12,10.9,16.7c4.6,4.7,10.3,8.5,16.9,11.2  c6.6,2.8,13.9,4.2,21.7,4.2c22.6,0,36.6-10.3,45-19.9l-19.2-14.6c-4,4.8-13.6,11.3-25.6,11.3c-7.5,0-13.7-1.7-18.4-5.2  c-4.7-3.4-7.9-8.2-9.6-14.1l-0.3-0.9h79.5L316.5,97.7L316.5,97.7z M237.2,88.4c0-7.4,8.5-20.3,26.8-20.4c18.3,0,26.9,12.9,26.9,20.3  L237.2,88.4z M387.4,135.3c-0.5-1.2-1.2-2.2-2.1-3.1c-0.9-0.9-1.9-1.6-3.1-2.1s-2.5-0.8-3.8-0.8c-1.4,0-2.6,0.3-3.8,0.8  c-1.2,0.5-2.2,1.2-3.1,2.1c-0.9,0.9-1.6,1.9-2.1,3.1c-0.5,1.2-0.8,2.5-0.8,3.8c0,1.4,0.3,2.6,0.8,3.8s1.2,2.2,2.1,3.1  c0.9,0.9,1.9,1.6,3.1,2.1s2.5,0.8,3.8,0.8c1.4,0,2.6-0.3,3.8-0.8c1.2-0.5,2.2-1.2,3.1-2.1c0.9-0.9,1.6-1.9,2.1-3.1  c0.5-1.2,0.8-2.5,0.8-3.8S387.9,136.5,387.4,135.3z M385.8,142.3c-0.4,1-1,1.9-1.7,2.6c-0.7,0.7-1.6,1.3-2.6,1.7s-2,0.6-3.2,0.6  c-1.1,0-2.2-0.2-3.2-0.6c-1-0.4-1.9-1-2.6-1.7s-1.3-1.6-1.7-2.6c-0.4-1-0.6-2-0.6-3.2c0-1.1,0.2-2.2,0.6-3.2s1-1.9,1.7-2.6  c0.7-0.7,1.6-1.3,2.6-1.7s2-0.6,3.2-0.6c1.1,0,2.2,0.2,3.2,0.6c1,0.4,1.9,1,2.6,1.7s1.3,1.6,1.7,2.6c0.4,1,0.6,2,0.6,3.2  C386.5,140.3,386.2,141.3,385.8,142.3z M380.2,139.9c0.8-0.1,1.4-0.4,1.9-0.9s0.8-1.2,0.8-2.2c0-1.1-0.3-1.9-1-2.5  c-0.6-0.6-1.7-0.9-3-0.9h-4.4v11.3h2.1v-4.6h1.5l2.8,4.6h2.2L380.2,139.9z M379.1,138.3c-0.3,0-0.6,0-1,0h-1.5v-3.2h1.5  c0.3,0,0.6,0,1,0c0.3,0,0.6,0.1,0.9,0.2c0.3,0.1,0.5,0.3,0.6,0.5s0.2,0.5,0.2,0.9s-0.1,0.7-0.2,0.9c-0.2,0.2-0.4,0.4-0.6,0.5  C379.7,138.2,379.4,138.3,379.1,138.3z',12,48,.21)
+  label(name.startsWith('Core')?'CORE':name.startsWith('Arc')?'ARC':name.split(' ')[0].toUpperCase(),99,32,'#fff',500,61,102)
+  if(ultra){
+   label('U L T R A',128,20,'white',700,54,86)
+   label(ultra[1],128,23,'#95eaff',700,119,32)
+  }else label(tier?tier[1]:/^(Core|Processor)/.test(name)?'CPU':'GRAPHICS',128,22,'#95eaff')
+ }else if(brand==='AMD'){
+  const cpu=name.startsWith('Ryzen')
+  gradient('#121218','#393943','#111116')
+  wordmark('M187.888 178.122H143.52l-13.573-32.738H56.003l-12.366 32.738H0L66.667 12.776h47.761zM91.155 52.286L66.912 116.53h50.913zm257.901-39.51h35.88v165.346h-41.219V74.842l-44.608 51.877h-6.301l-44.605-51.877V178.12h-41.219V12.776h35.88l53.092 61.336zm140.319 0c60.364 0 91.391 37.573 91.391 82.909 0 47.517-30.058 82.437-96 82.437h-68.369V12.776zm-31.762 135.041h26.906c41.457 0 53.823-28.129 53.823-52.377 0-28.368-15.276-52.363-54.308-52.363h-26.422v104.74zm205.156-95.836L610.797 0H800v189.21l-51.972-51.975V51.981zm-.061 10.416L609.2 115.903v74.899h74.889l53.505-53.506h-74.886z',36,12,.09)
+  if(cpu){
+   ctx.beginPath()
+   ctx.arc(72,73,34,0,Math.PI*2)
+   const fire=ctx.createLinearGradient(35,105,103,34)
+   fire.addColorStop(0,'#bb261a');fire.addColorStop(1,'#ffad27')
+   ctx.strokeStyle=fire;ctx.lineWidth=12;ctx.stroke()
+   ctx.shadowBlur=6;ctx.shadowColor='#000'
+   label('RYZEN',74,32)
+   ctx.shadowBlur=0
+   const series=name.match(/^Ryzen (AI )?(Max\+?|[3579])\b/i)
+   band(name.startsWith('Ryzen AI Max+')?'AI MAX+':series?((series[1]||'')+series[2]).toUpperCase():'RYZEN','#d44009')
+  }else{
+   label('RADEON',74,30)
+   band(name.startsWith('RX')?'RX':'GRAPHICS','#b70f27')
+  }
+ }else if(brand==='Qualcomm'){
+  gradient('#320009','#850013','#d52236')
+  ctx.strokeStyle='#f8ce93';ctx.lineWidth=5;ctx.strokeRect(0,0,144,144)
+  const gpu=name.startsWith('Adreno')
+  label(gpu?'Adreno':'Snapdragon',29,22)
+  label(name.match(/\bX[12]?/)?.[0]||'Q',76,62,'#ffdfad')
+  band(gpu?'GPU':name.includes('Elite')?'ELITE':name.includes('Plus')?'PLUS':'CPU','#f2ce94','#541012')
+ }else if(brand==='NVIDIA'){
+  gradient('#030603','#1d2d10','#4c7200')
+  label('NVIDIA',29,23)
+  const series=name.match(/^(RTX|GTX|N1X?|GeForce)/)?.[0]
+  label(name.includes('Spark')?'SPARK':series||'GPU',74,45)
+  band(/^(RTX|GTX|GeForce)/.test(name)&&!name.includes('Spark')?'GEFORCE':'NVIDIA','#83c600','#091300')
+ }else{
+  gradient('#233651','#38527b')
+  label(brand,72,28)
+ }
+ ctx.restore()
+}
 function show([t,dateA,a],[other,dateB,b]){
  if(t!==other)throw Error()
  const laptop=t>=2,gpu=t%2
@@ -86,7 +181,12 @@ function show([t,dateA,a],[other,dateB,b]){
  const labels=gpu?['游戏评分','Time Spy','渲染评分','OpenCL','TFLOPS',...(laptop?['能效']:[])]:['单核','多核',...(laptop?['CPU 性能','核显','能效']:[]),'核心数','TDP','三级缓存']
  const test=gpu?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(laptop?'2024':'2026')
  const gap=b[2]-a[2]
- const cards=[a,b].map(([name,brand,score],i)=>`<article><b>${i?'B':'A'} · ${brand}</b><h2>${name.replace(/\([A-Za-z0-9-]+\)/g,code=>'<span style="display:inline-block;max-width:100%">'+code+'</span>')}</h2><div class="score"><strong>${score}</strong><small>综合评分</small></div><i aria-hidden="true" class="meter" style="--ratio:${score}%"></i></article>`).join('')
+ const cards=[a,b].map(([name,brand,score],i)=>`<article>
+  <div class="identity"><canvas width="216" height="216" role="img" aria-label="${brand}"></canvas>
+  <h2>${name.replace(/(\([A-Za-z0-9-]+\))/g,'<span>$1</span>')}</h2></div>
+  <div class="score"><strong>${score}</strong><small>综合评分</small></div>
+  <div class="track"><b>${i?'B':'A'}</b><i aria-hidden="true" class="meter" style="--ratio:${score}%"></i></div>
+ </article>`).join('')
  const rows=labels.map((label,j)=>{
   const x=a[j+3],y=b[j+3]
   const score=typeof x==='number'&&typeof y==='number'&&!['核心数','TDP','三级缓存'].includes(label)
@@ -104,6 +204,7 @@ function show([t,dateA,a],[other,dateB,b]){
  <div class="row labels"><span>指标</span><b class="a">A · 基准</b><b class="b">B</b><span>B 相对 A</span></div>${rows}
  ${[a,b].some(r=>r.at(-1).includes('spark'))?'<aside>SPARK 来源表的厂商标注存在冲突，分数仅供参考。</aside>':''}
  <footer><span>数据来源 · NanoReview</span><br><span>采集日期　${dateA===dateB?dateA:'A '+dateA+' ／ B '+dateB}</span></footer>`
+ main.querySelectorAll('.identity canvas').forEach((canvas,i)=>drawBadge(canvas.getContext('2d'),[a,b][i],0,0,canvas.width))
  applyTheme()
  document.getElementById('theme').onclick=()=>{
   preference=document.documentElement.classList.contains('dark')?'light':'dark'

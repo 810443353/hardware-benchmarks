@@ -159,6 +159,92 @@ function render(){
  $('tray').innerHTML=picks.length?picks.map(r=>`<button title="移除 ${r[0]}" onclick="togglePick(${sets[t].indexOf(r)})"><strong>${r[0]}</strong></button>`).join('')+'<div class="tray-actions">'+clearButton+(picks.length===2?'<button class="view-pair" onclick="details(picks)">查看对比</button>':'<small>再选一款</small>')+'</div>':''
 }
 function togglePick(j){let r=sets[t][j];if(picks.includes(r))picks=picks.filter(x=>x!==r);else if(picks.length<2)picks.push(r);render()}
+// Locally drawn series badges. Only label a generation when it follows from the model.
+function drawBadge(ctx,[name,brand],x,y,size){
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(size/144,size/144)
+ ctx.beginPath()
+ if(ctx.roundRect)ctx.roundRect(0,0,144,144,8)
+ else ctx.rect(0,0,144,144)
+ ctx.clip()
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ function gradient(...colors){
+  const g=ctx.createLinearGradient(0,144,144,0)
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))
+  ctx.fillStyle=g
+  ctx.fillRect(0,0,144,144)
+ }
+ function label(value,cy,px,color='#fff',weight=700,cx=72,max=128){
+  ctx.font=weight+' '+px+'px Arial,sans-serif'
+  ctx.fillStyle=color
+  ctx.fillText(value,cx,cy,max)
+ }
+ function band(text,bg,fg='#fff'){
+  ctx.fillStyle=bg
+  ctx.fillRect(0,110,144,34)
+  label(text,129,23,fg)
+ }
+ function wordmark(path,left,top,scale){
+  ctx.save()
+  ctx.translate(left,top)
+  ctx.scale(scale,scale)
+  ctx.fillStyle='#fff'
+  ctx.fill(new Path2D(path))
+  ctx.restore()
+ }
+ if(brand==='Intel'){
+  const ultra=name.match(/^Core Ultra (X?[3579]) (\d)\d\d/)
+  const tier=name.match(/^Core (i?[3579])\b/)
+  gradient('#02040b','#030c31',ultra?'#101582':'#016db7')
+  ctx.fillStyle='#4cd4ff'
+  for(let i=0;i<4;i++)for(let j=0;j<2+i;j++)ctx.fillRect(87+i*13,15+j*13,5,5)
+  if(ultra)label('Series '+ultra[2],23,17,'#93e6ff',600,45,72)
+  wordmark('M0 2h28v28H0z M27.4,148.5V47.3H0.8v101.2H27.4z M204.2,149.5v-24.8c-3.9,0-7.2-0.2-9.6-0.6c-2.8-0.4-4.9-1.4-6.3-2.8  c-1.4-1.4-2.3-3.4-2.8-6c-0.4-2.5-0.6-5.8-0.6-9.8V70.1h19.3V47.3h-19.3V7.8h-26.7v97.9c0,8.3,0.7,15.3,2.1,20.9  c1.4,5.5,3.8,10,7.1,13.4s7.7,5.8,13,7.3c5.4,1.5,12.2,2.2,20.3,2.2L204.2,149.5L204.2,149.5z M357,148.5V0h-26.7v148.5H357z   M132.5,57.2c-7.4-8-17.8-12-31-12c-6.4,0-12.2,1.3-17.5,3.9c-5.2,2.6-9.7,6.2-13.2,10.8l-1.5,1.9v-1.7V47.3H43v101.2h26.5V94.6v3.7  c0-0.6,0-1.2,0-1.8c0.3-9.5,2.6-16.5,7-21c4.7-4.8,10.4-7.2,16.9-7.2c7.7,0,13.6,2.4,17.5,7c3.8,4.6,5.8,11.1,5.8,19.4l0,0v0.2l0,0  l0,0v53.5h26.9V91C143.7,76.6,139.9,65.2,132.5,57.2z M316.5,97.7c0-7.3-1.3-14.1-3.8-20.5c-2.6-6.3-6.2-11.9-10.7-16.7  c-4.6-4.8-10.1-8.5-16.5-11.2s-13.5-4-21.2-4c-7.3,0-14.2,1.4-20.6,4.1c-6.4,2.8-12,6.5-16.7,11.2s-8.5,10.3-11.2,16.7  c-2.8,6.4-4.1,13.3-4.1,20.6c0,7.3,1.3,14.2,3.9,20.6c2.6,6.4,6.3,12,10.9,16.7c4.6,4.7,10.3,8.5,16.9,11.2  c6.6,2.8,13.9,4.2,21.7,4.2c22.6,0,36.6-10.3,45-19.9l-19.2-14.6c-4,4.8-13.6,11.3-25.6,11.3c-7.5,0-13.7-1.7-18.4-5.2  c-4.7-3.4-7.9-8.2-9.6-14.1l-0.3-0.9h79.5L316.5,97.7L316.5,97.7z M237.2,88.4c0-7.4,8.5-20.3,26.8-20.4c18.3,0,26.9,12.9,26.9,20.3  L237.2,88.4z M387.4,135.3c-0.5-1.2-1.2-2.2-2.1-3.1c-0.9-0.9-1.9-1.6-3.1-2.1s-2.5-0.8-3.8-0.8c-1.4,0-2.6,0.3-3.8,0.8  c-1.2,0.5-2.2,1.2-3.1,2.1c-0.9,0.9-1.6,1.9-2.1,3.1c-0.5,1.2-0.8,2.5-0.8,3.8c0,1.4,0.3,2.6,0.8,3.8s1.2,2.2,2.1,3.1  c0.9,0.9,1.9,1.6,3.1,2.1s2.5,0.8,3.8,0.8c1.4,0,2.6-0.3,3.8-0.8c1.2-0.5,2.2-1.2,3.1-2.1c0.9-0.9,1.6-1.9,2.1-3.1  c0.5-1.2,0.8-2.5,0.8-3.8S387.9,136.5,387.4,135.3z M385.8,142.3c-0.4,1-1,1.9-1.7,2.6c-0.7,0.7-1.6,1.3-2.6,1.7s-2,0.6-3.2,0.6  c-1.1,0-2.2-0.2-3.2-0.6c-1-0.4-1.9-1-2.6-1.7s-1.3-1.6-1.7-2.6c-0.4-1-0.6-2-0.6-3.2c0-1.1,0.2-2.2,0.6-3.2s1-1.9,1.7-2.6  c0.7-0.7,1.6-1.3,2.6-1.7s2-0.6,3.2-0.6c1.1,0,2.2,0.2,3.2,0.6c1,0.4,1.9,1,2.6,1.7s1.3,1.6,1.7,2.6c0.4,1,0.6,2,0.6,3.2  C386.5,140.3,386.2,141.3,385.8,142.3z M380.2,139.9c0.8-0.1,1.4-0.4,1.9-0.9s0.8-1.2,0.8-2.2c0-1.1-0.3-1.9-1-2.5  c-0.6-0.6-1.7-0.9-3-0.9h-4.4v11.3h2.1v-4.6h1.5l2.8,4.6h2.2L380.2,139.9z M379.1,138.3c-0.3,0-0.6,0-1,0h-1.5v-3.2h1.5  c0.3,0,0.6,0,1,0c0.3,0,0.6,0.1,0.9,0.2c0.3,0.1,0.5,0.3,0.6,0.5s0.2,0.5,0.2,0.9s-0.1,0.7-0.2,0.9c-0.2,0.2-0.4,0.4-0.6,0.5  C379.7,138.2,379.4,138.3,379.1,138.3z',12,48,.21)
+  label(name.startsWith('Core')?'CORE':name.startsWith('Arc')?'ARC':name.split(' ')[0].toUpperCase(),99,32,'#fff',500,61,102)
+  if(ultra){
+   label('U L T R A',128,20,'white',700,54,86)
+   label(ultra[1],128,23,'#95eaff',700,119,32)
+  }else label(tier?tier[1]:/^(Core|Processor)/.test(name)?'CPU':'GRAPHICS',128,22,'#95eaff')
+ }else if(brand==='AMD'){
+  const cpu=name.startsWith('Ryzen')
+  gradient('#121218','#393943','#111116')
+  wordmark('M187.888 178.122H143.52l-13.573-32.738H56.003l-12.366 32.738H0L66.667 12.776h47.761zM91.155 52.286L66.912 116.53h50.913zm257.901-39.51h35.88v165.346h-41.219V74.842l-44.608 51.877h-6.301l-44.605-51.877V178.12h-41.219V12.776h35.88l53.092 61.336zm140.319 0c60.364 0 91.391 37.573 91.391 82.909 0 47.517-30.058 82.437-96 82.437h-68.369V12.776zm-31.762 135.041h26.906c41.457 0 53.823-28.129 53.823-52.377 0-28.368-15.276-52.363-54.308-52.363h-26.422v104.74zm205.156-95.836L610.797 0H800v189.21l-51.972-51.975V51.981zm-.061 10.416L609.2 115.903v74.899h74.889l53.505-53.506h-74.886z',36,12,.09)
+  if(cpu){
+   ctx.beginPath()
+   ctx.arc(72,73,34,0,Math.PI*2)
+   const fire=ctx.createLinearGradient(35,105,103,34)
+   fire.addColorStop(0,'#bb261a');fire.addColorStop(1,'#ffad27')
+   ctx.strokeStyle=fire;ctx.lineWidth=12;ctx.stroke()
+   ctx.shadowBlur=6;ctx.shadowColor='#000'
+   label('RYZEN',74,32)
+   ctx.shadowBlur=0
+   const series=name.match(/^Ryzen (AI )?(Max\+?|[3579])\b/i)
+   band(name.startsWith('Ryzen AI Max+')?'AI MAX+':series?((series[1]||'')+series[2]).toUpperCase():'RYZEN','#d44009')
+  }else{
+   label('RADEON',74,30)
+   band(name.startsWith('RX')?'RX':'GRAPHICS','#b70f27')
+  }
+ }else if(brand==='Qualcomm'){
+  gradient('#320009','#850013','#d52236')
+  ctx.strokeStyle='#f8ce93';ctx.lineWidth=5;ctx.strokeRect(0,0,144,144)
+  const gpu=name.startsWith('Adreno')
+  label(gpu?'Adreno':'Snapdragon',29,22)
+  label(name.match(/\bX[12]?/)?.[0]||'Q',76,62,'#ffdfad')
+  band(gpu?'GPU':name.includes('Elite')?'ELITE':name.includes('Plus')?'PLUS':'CPU','#f2ce94','#541012')
+ }else if(brand==='NVIDIA'){
+  gradient('#030603','#1d2d10','#4c7200')
+  label('NVIDIA',29,23)
+  const series=name.match(/^(RTX|GTX|N1X?|GeForce)/)?.[0]
+  label(name.includes('Spark')?'SPARK':series||'GPU',74,45)
+  band(/^(RTX|GTX|GeForce)/.test(name)&&!name.includes('Spark')?'GEFORCE':'NVIDIA','#83c600','#091300')
+ }else{
+  gradient('#233651','#38527b')
+  label(brand,72,28)
+ }
+ ctx.restore()
+}
 // Draw the full comparison independently of the dialog's viewport and scroll offset.
 function comparisonCanvas(rs,test){
  const pop=$('pop'), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
@@ -177,10 +263,14 @@ function comparisonCanvas(rs,test){
   return lines.map(s=>s.trim())
  }
  // 400 design units at 4x, matching a 19.5:9 phone display.
- const titles=rs.map(r=>wrap(r[0],148,16,700))
+ const titles=rs.map(r=>{
+  const [model,code]=r[0].split(/ (?=\()/)
+  return [...wrap(model,107,14,700).filter(Boolean),...(code?[code]:[])]
+ })
  const warnings=notes.map(el=>wrap(el.textContent.replace('⚠️ ','提示 · '),344,13,500))
  const warningHeight=warnings.reduce((n,lines)=>n+lines.length*19+26,0)
- const cardHeight=Math.max(164,108+22*Math.max(...titles.map(lines=>lines.length)))
+ const titleHeight=Math.max(40,18*Math.max(...titles.map(lines=>lines.length)))
+ const cardHeight=titleHeight+91
  const start=82+cardHeight+warningHeight+54+38
  const h=Math.max(867,start+rows.length*44+64)
  const rowHeight=(h-start-64)/rows.length
@@ -205,13 +295,18 @@ function comparisonCanvas(rs,test){
  rs.forEach((r,i)=>{
   const x=16+i*189,c=tones[i]
   box(x,82,179,cardHeight,getComputedStyle(pop.querySelectorAll('.player')[i]).backgroundColor,14)
-  text((i?'B':'A')+' · '+r[1],x+14,105,13,c,700)
-  titles[i].forEach((line,j)=>text(line,x+14,132+j*22,16,ink,700,'left',151))
+  const mid=94+titleHeight/2
+  drawBadge(ctx,r,x+11,mid-20,40)
+  titles[i].forEach((line,j)=>{
+   const code=line.startsWith('(')
+   text(line,x+59,mid+(j-(titles[i].length-1)/2)*18,code?12:14,code?muted:ink,code?500:700,'left',109)
+  })
   const base=82+cardHeight
-  text(r[2],x+14,base-43,37,c,700,'left',65)
-  text('综合评分',x+85,base-38,13,muted)
-  box(x+14,base-18,151,5,color('line'),3)
-  box(x+14,base-18,151*r[2]/100,5,c,3)
+  text(r[2],x+11,base-48,32,c,700,'left',62)
+  text('综合评分',x+78,base-44,13,muted)
+  text(i?'B':'A',x+11,base-16,12,c,700)
+  box(x+27,base-18,141,4,color('line'),2)
+  box(x+27,base-18,141*r[2]/100,4,c,2)
  })
  let y=82+cardHeight
  for(const lines of warnings){
