@@ -23,7 +23,34 @@ p{text-align:center;font-weight:650;margin:14px 0}
 .a{color:var(--a)}.b{color:var(--b)}.down{color:var(--down)}
 aside{margin-top:16px;background:var(--paper);color:var(--warn);padding:10px 14px;border-radius:10px;font-size:13px}
 footer{margin-top:14px;text-align:center}
-@media(max-width:760px){main{margin:0 auto;border-radius:0;padding:18px 12px;min-height:100dvh}h1{font-size:18px}header{gap:8px;margin-bottom:12px}.cards{gap:8px}article{padding:10px}h2{font-size:14px}.row{padding:10px 4px;font-size:13px}strong{font-size:29px}small,footer,.labels,.row>:first-child{font-size:12px}}
+.meter,.mini{display:block;height:5px;background:var(--line);margin-top:9px;border-radius:4px;overflow:hidden}
+.meter::before,.mini::before{content:"";display:block;width:var(--ratio);height:100%;border-radius:inherit;background:var(--c)}
+.mini{height:3px;width:68%;max-width:86px;margin:5px auto 0}
+.row b:nth-child(2){--c:var(--a)}
+.row b:nth-child(3){--c:var(--b)}
+@media(max-width:760px){
+ main{margin:0 auto;border-radius:0;padding:16px clamp(10px,3.6vw,18px) max(14px,env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+ header{gap:8px;margin-bottom:13px}
+ h1{font-size:clamp(18px,5.4vw,22px)}
+ .cards{gap:10px}
+ article{padding:clamp(10px,3.1vw,15px);min-height:clamp(148px,19svh,183px)}
+ h2{font-size:clamp(14px,4vw,18px);margin-bottom:8px}
+ strong{font-size:clamp(31px,9vw,40px)}
+ small,footer,.labels,.row>:first-child{font-size:clamp(12px,3.25vw,14px)}
+ aside{padding:8px 11px;margin-top:10px;font-size:clamp(12px,3.25vw,14px)}
+ p{margin:12px 0;font-size:16px}
+ .row{padding:6px 3px;gap:3px;grid-template-columns:22fr 27fr 27fr 24fr;font-size:clamp(13px,3.8vw,16px);line-height:1.25}
+ .row:not(.labels){flex:1 0 auto;min-height:42px}
+ .row>:last-child{font-size:clamp(12px,3.4vw,14px)}
+ .labels{padding:10px 3px}
+ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+ footer br{display:none}
+}
+@media(max-width:360px){
+ article b,.score small{font-size:11px}
+ .score{gap:5px}
+ .row:not(.labels){min-height:38px}
+}
 #theme{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #theme:hover{border-color:var(--a)}
 #theme:focus-visible{outline:2px solid var(--a);outline-offset:2px}
@@ -59,13 +86,15 @@ function show([t,dateA,a],[other,dateB,b]){
  const labels=gpu?['游戏评分','Time Spy','渲染评分','OpenCL','TFLOPS',...(laptop?['能效']:[])]:['单核','多核',...(laptop?['CPU 性能','核显','能效']:[]),'核心数','TDP','三级缓存']
  const test=gpu?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(laptop?'2024':'2026')
  const gap=b[2]-a[2]
- const cards=[a,b].map(([name,brand,score],i)=>`<article><b>${i?'B':'A'} · ${brand}</b><h2>${name}</h2><div class="score"><strong>${score}</strong><small>综合评分</small></div></article>`).join('')
+ const cards=[a,b].map(([name,brand,score],i)=>`<article><b>${i?'B':'A'} · ${brand}</b><h2>${name}</h2><div class="score"><strong>${score}</strong><small>综合评分</small></div><i aria-hidden="true" class="meter" style="--ratio:${score}%"></i></article>`).join('')
  const rows=labels.map((label,j)=>{
   const x=a[j+3],y=b[j+3]
   const score=typeof x==='number'&&typeof y==='number'&&!['核心数','TDP','三级缓存'].includes(label)
   const d=score&&x>0?(y-x)*100/x:null
   const delta=d===null?'—':d===0?'持平':(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%'
-  return `<div class="row"><span>${label}</span><b class="${score&&x>y?'a':''}">${fmt(x)}</b><b class="${score&&y>x?'b':''}">${fmt(y)}</b><span class="${d>0?'a':d<0?'down':''}">${delta}</span></div>`
+  const display=v=>String(fmt(v)).replace(' Boost: ','<br>加速 ').replace(/ (W)$/,'&nbsp;$1').replace(/ \((\d+P) \+ (\d+E)\)/,'<br>($1+$2)')
+  const bar=v=>score&&Math.max(x,y)>0?`<i aria-hidden="true" class="mini" style="--ratio:${v*100/Math.max(x,y)}%"></i>`:''
+  return `<div class="row"><span>${label}</span><b class="${score&&x>y?'a':''}">${display(x)}${bar(x)}</b><b class="${score&&y>x?'b':''}">${display(y)}${bar(y)}</b><span class="${d>0?'a':d<0?'down':''}">${delta}</span></div>`
  }).join('')
  document.title=a[0]+' 与 '+b[0]+' 性能对比'
  main.innerHTML=`<header><div><h1>${title}</h1><small>${test}</small></div><button type="button" id="theme"></button></header>
@@ -74,7 +103,7 @@ function show([t,dateA,a],[other,dateB,b]){
  <p>${gap?(gap>0?'B':'A')+' 的综合评分高出 '+Math.abs(gap)+' 分':'两款综合评分相同'}</p>
  <div class="row labels"><span>指标</span><b class="a">A · 基准</b><b class="b">B</b><span>B 相对 A</span></div>${rows}
  ${[a,b].some(r=>r.at(-1).includes('spark'))?'<aside>SPARK 来源表的厂商标注存在冲突，分数仅供参考。</aside>':''}
- <footer>数据来源 · NanoReview<br>采集日期　${dateA===dateB?dateA:'A '+dateA+' ／ B '+dateB}</footer>`
+ <footer><span>数据来源 · NanoReview</span><br><span>采集日期　${dateA===dateB?dateA:'A '+dateA+' ／ B '+dateB}</span></footer>`
  applyTheme()
  document.getElementById('theme').onclick=()=>{
   preference=document.documentElement.classList.contains('dark')?'light':'dark'

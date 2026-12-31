@@ -176,12 +176,16 @@ function comparisonCanvas(rs,test){
   }
   return lines.map(s=>s.trim())
  }
- const titles=rs.map(r=>wrap(r[0],330,21,700))
- const cardHeight=109+28*Math.max(...titles.map(lines=>lines.length))
- const warnings=notes.map(el=>el.textContent.replace("⚠️ ","提示 · ").split(/(?<=。)(?=请)/).flatMap(part=>wrap(part,714,16,500)))
- const h=86+cardHeight+64+46+rows.length*50+warnings.reduce((n,lines)=>n+lines.length*24+34,0)+68
- canvas.width=1600;canvas.height=h*2
- ctx.scale(2,2)
+ // 400 design units at 4x, matching a 19.5:9 phone display.
+ const titles=rs.map(r=>wrap(r[0],148,16,700))
+ const warnings=notes.map(el=>wrap(el.textContent.replace('⚠️ ','提示 · '),344,13,500))
+ const warningHeight=warnings.reduce((n,lines)=>n+lines.length*19+26,0)
+ const cardHeight=Math.max(164,108+22*Math.max(...titles.map(lines=>lines.length)))
+ const start=82+cardHeight+warningHeight+54+38
+ const h=Math.max(867,start+rows.length*44+64)
+ const rowHeight=(h-start-64)/rows.length
+ canvas.width=1600;canvas.height=h*4
+ ctx.scale(4,4)
  ctx.textBaseline='middle'
  function box(x,y,w,height,fill,radius=0){
   ctx.fillStyle=fill
@@ -190,44 +194,63 @@ function comparisonCanvas(rs,test){
   else ctx.rect(x,y,w,height)
   ctx.fill()
  }
- function text(value,x,y,size,fill=ink,weight=500,align='left',max=740){
+ function text(value,x,y,size,fill=ink,weight=500,align='left',max=368){
   font(size,weight)
   ctx.fillStyle=fill;ctx.textAlign=align
   ctx.fillText(value,x,y,max)
  }
- box(0,0,800,h,color('panel'))
- text(names[t]+' 对比',28,44,26,ink,700)
- text(test,772,44,16,muted,500,'right')
+ box(0,0,400,h,color('panel'))
+ text(names[t]+' 对比',16,31,22,ink,700)
+ text(test,16,58,13,muted)
  rs.forEach((r,i)=>{
-  const x=28+i*380,c=tones[i]
-  box(x,86,364,cardHeight,getComputedStyle(pop.querySelectorAll('.player')[i]).backgroundColor,16)
-  text((i?'B':'A')+' · '+r[1],x+17,112,16,c,700)
-  titles[i].forEach((line,j)=>text(line,x+17,145+j*28,21,ink,700,'left',330))
-  text(r[2],x+17,86+cardHeight-34,40,c,700)
-  text('综合评分',x+92,86+cardHeight-31,15,muted)
+  const x=16+i*189,c=tones[i]
+  box(x,82,179,cardHeight,getComputedStyle(pop.querySelectorAll('.player')[i]).backgroundColor,14)
+  text((i?'B':'A')+' · '+r[1],x+14,105,13,c,700)
+  titles[i].forEach((line,j)=>text(line,x+14,132+j*22,16,ink,700,'left',151))
+  const base=82+cardHeight
+  text(r[2],x+14,base-43,37,c,700,'left',65)
+  text('综合评分',x+85,base-38,13,muted)
+  box(x+14,base-18,151,5,color('line'),3)
+  box(x+14,base-18,151*r[2]/100,5,c,3)
  })
- let y=86+cardHeight
- text(pop.querySelector('.verdict').textContent,400,y+32,20,ink,700,'center')
- y+=64
+ let y=82+cardHeight
  for(const lines of warnings){
-  const height=lines.length*24+20
-  box(28,y,744,height,color('warn'),10)
-  lines.forEach((line,i)=>text(line,43,y+22+i*24,16,color('ink'),500,'left',714))
-  y+=height+14
+  y+=10
+  const height=lines.length*19+16
+  box(16,y,368,height,color('warn'),10)
+  lines.forEach((line,i)=>text(line,28,y+18+i*19,13,color('ink'),500,'left',344))
+  y+=height
  }
- box(28,y,744,46,color('row'),8)
- const xs=[42,302,503,681]
- ;['指标','A · 基准','B','B 相对 A'].forEach((v,i)=>text(v,xs[i],y+23,16,tones[i-1]||muted,700,i?'center':'left'))
- y+=46
- rows.forEach(row=>{
+ text(pop.querySelector('.verdict').textContent,200,y+27,17,ink,700,'center')
+ y+=54
+ box(16,y,368,38,color('row'),8)
+ const xs=[23,148,244,338]
+ ;['指标','A · 基准','B','B 相对 A'].forEach((v,i)=>text(v,xs[i],y+19,13,tones[i-1]||muted,700,i?'center':'left'))
+ y+=38
+ rows.forEach((row,j)=>{
+  const values=rs.map(r=>r[j+3])
+  const bars=values.every(Number.isFinite)&&Math.max(...values)>0
   Array.from(row.children).forEach((cell,i)=>{
-   text(cell.textContent,xs[i],y+25,i===1||i===2?19:16,getComputedStyle(cell).color,i?650:500,i?'center':'left',i===1||i===2?192:153)
+   const value=i===1||i===2
+   let lines=[cell.textContent]
+   if(value&&cell.textContent.includes(' Boost: ')){
+    const [base,boost]=cell.textContent.split(' Boost: ')
+    lines=[base,'加速 '+boost]
+   }else if(value&&cell.textContent.includes('P + ')){
+    lines=cell.textContent.replace(' (','\n(').replace(' + ','+').split('\n')
+   }
+   const center=y+rowHeight/2
+   lines.forEach((line,k)=>text(line,xs[i],center+(k-(lines.length-1)/2)*17-(bars&&value?4:0),value?15:13,getComputedStyle(cell).color,i?650:500,i?'center':'left',value?88:78))
+   if(bars&&value){
+    box(xs[i]-32,center+9,64,3,color('line'),2)
+    box(xs[i]-32,center+9,64*values[i-1]/Math.max(...values),3,tones[i-1],2)
+   }
   })
-  y+=50
-  box(28,y,744,1,color('line'))
+  y+=rowHeight
+  box(16,y,368,0.75,color('line'))
  })
- text('数据来源 · NanoReview',28,y+33,15,muted)
- text($('note').textContent.match(/采集日期 [0-9-]+/)[0],772,y+33,15,muted,500,'right')
+ text('数据来源 · NanoReview',16,y+30,12,muted)
+ text($('note').textContent.match(/采集日期 [0-9-]+/)[0],384,y+30,12,muted,500,'right')
  return canvas
 }
 async function copyComparison(button,rs,test){
