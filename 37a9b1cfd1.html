@@ -130,12 +130,63 @@ body:has(dialog[open]){overflow:hidden}
 @font-face{font-family:Inter;src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
 :root{--model-font:Inter,system-ui,sans-serif;--score-font:"JetBrains Mono",monospace}
-#list .model b,.player strong,#pop p:first-of-type b,#tray>button strong{font-family:var(--model-font);font-weight:600;letter-spacing:-.015em}
+#list .model b,.player strong,#tray>button strong{font-family:var(--model-font);font-weight:600;letter-spacing:-.015em}
 #list .model small{font-weight:400;letter-spacing:0}
-#list td i,#list td div,#list td:nth-child(4),#list td:nth-child(5),#pop p:not(:first-of-type) b,.player .rating b,.metric-row b,.metric-row output{font-family:var(--score-font)}
+#list td i,#list td div,#list td:nth-child(4),#list td:nth-child(5),.player .rating b,.metric-row b,.metric-row output{font-family:var(--score-font)}
 #list td div{font-size:20px;line-height:1.16}
 #list td div span{min-width:0}
-#pop p{grid-template-columns:26% minmax(0,1fr)}
+#pop:not(.comparison){width:min(520px,94vw);padding:20px;max-height:92dvh;overscroll-behavior:contain}
+#pop:not(.comparison)::backdrop{background:#07172b88;backdrop-filter:blur(3px)}
+.detail-id{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(115deg,var(--row),color-mix(in srgb,var(--soft) 72%,var(--panel)))}
+.detail-id canvas{width:52px;height:auto}
+.detail-id strong{font:650 18px/1.32 var(--model-font);letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:pretty}
+.detail-id small{display:block;margin-top:4px;font:500 13px/1.3 var(--model-font);letter-spacing:0}
+.detail-id .overall{display:grid;place-content:center;gap:0;text-align:center;width:82px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--panel) 86%,transparent 88%),conic-gradient(#10b89a var(--fill),var(--line) 0)}
+.overall b{font:700 26px/1.1 var(--score-font);color:var(--accent)}
+.overall small{line-height:1.2;font-size:11px;margin-top:2px}
+#pop h3{font-size:14px;margin:18px 0 10px}
+.detail-tests,.detail-specs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0}
+.detail-tests div,.detail-specs div{display:block;min-width:0}
+.detail-tests div{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;background:var(--row);border-radius:11px;padding:11px 15px}
+#pop dt{color:var(--muted);font-size:13px}
+#pop dd{margin:4px 0 0;font:600 14px/1.4 var(--score-font);overflow-wrap:anywhere}
+.detail-tests dd b{font:650 23px/1.25 var(--score-font)}
+.detail-bars{margin:0}
+.detail-bars div{display:grid;grid-template-columns:72px 1fr;gap:10px;min-height:32px}
+.detail-bars meter{appearance:none;border:0;width:100%;height:7px;border-radius:8px;background:var(--line)}
+.detail-bars meter::-webkit-meter-bar{background:var(--line);border:0;height:7px}
+.detail-bars meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#08a68e,#50d9b8);border-radius:8px}
+.detail-bars meter::-moz-meter-bar{background:#12b098;border-radius:8px}
+#pop .detail-bars dd{margin:0;text-align:right;display:grid;grid-template-columns:1fr 40px;gap:10px;align-items:center}
+.detail-specs:has(div:nth-child(3)){grid-template-columns:1.2fr 1.15fr .8fr}
+.detail-specs div+div{border-left:1px solid var(--line);padding-left:12px}
+#pop .detail-specs small{display:block;font:500 12px/1.4 var(--score-font)}
+#pop .detail-single{display:flex;justify-content:space-between}
+#pop .detail-single div{display:flex;justify-content:space-between;width:100%}
+#pop .detail-single dd{margin:0}
+#pop:not(.comparison) .footnote{display:block;margin-top:10px;color:var(--ink);background:var(--warn);padding:8px;border-radius:8px}
+#pop .detail-actions{border-top:1px solid var(--line);margin-top:17px;padding-top:12px}
+@media(max-width:500px){
+ #pop:not(.comparison){padding:15px}
+ .detail-id{padding:12px;gap:9px}
+ .detail-id canvas{width:44px}
+ .detail-id strong{font-size:16px}
+ .detail-id .overall{width:74px}
+ .overall b{font-size:23px}
+}
+@media(max-width:390px){
+ #pop:not(.comparison){padding:12px}
+ .detail-id{padding:9px;gap:7px}
+ .detail-id canvas{width:36px}
+ .detail-id strong{font-size:14px}
+ .detail-id small{font-size:11px}
+ .detail-id .overall{width:66px}
+ .overall b{font-size:20px}
+ .detail-specs div+div{padding-left:7px}
+ #pop .detail-specs dd{font-size:12px}
+ .detail-tests div{padding:10px}
+ #pop .detail-tests dt{font-size:12px;line-height:1.3}
+}
 #pop .detail-actions{justify-content:space-between}
 @media(max-width:760px){
  #list .model b{font-size:14px}
@@ -470,7 +521,22 @@ function details(rs){
   <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="copyImage" aria-live="polite" title="复制完整对比图到剪贴板">复制图片</button><button id="forward" title="复制只展示这两款产品的短链接">转发对比</button></div></div>`
   pop.querySelectorAll('.player canvas').forEach((canvas,i)=>drawBadge(canvas.getContext('2d'),rs[i],0,0,canvas.width))
  }else{
-  pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2>${closeX}</div><small>${test}</small><p><small>型号</small><b>${rs[0][0]}</b></p>${fields.map((f,j)=>'<p><small>'+f+'</small><b>'+fmt(rs[0][j+2])+'</b></p>').join('')}${warning}<div class="detail-actions">${source(rs[0],'来源')}<button onclick="this.closest('dialog').close()">关闭</button></div>`
+  const r=rs[0], gpu=t%2
+  const model=r[0].replace(/ (\(.*\))$/,'<small>$1</small>')
+  const scores=gpu?[2,4]:[1,2]
+  const specs=fields.map((_,i)=>i).filter(i=>['核心数','TDP','三级缓存','TFLOPS'].includes(fields[i]))
+  const ratings=fields.map((_,i)=>i).filter(i=>i && !scores.includes(i) && !specs.includes(i))
+  const value=j=>fmt(r[j+2])
+  const fill=j=>typeof r[j+2]==='number'?Math.min(100,Math.max(0,r[j+2])):0
+  pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2>${closeX}</div>
+   <div class="detail-id"><canvas width="216" height="216" role="img" aria-label="${r[1]}"></canvas>
+    <strong>${model}</strong><div class="overall" style="--fill:${fill(0)}%"><b>${value(0)}</b><small>综合评分</small></div></div>
+   <h3>${gpu?'基准测试':test}</h3>
+   <dl class="detail-tests">${scores.map(j=>`<div><dt>${gpu?(j===2?'3DMark ':'Geekbench '):''}${fields[j]}</dt><dd><b>${value(j)}</b></dd></div>`).join('')}</dl>
+   ${ratings.length?`<h3>分项评分</h3><dl class="detail-bars">${ratings.map(j=>`<div><dt>${fields[j]}</dt><dd><meter aria-hidden="true" max="100" value="${fill(j)}"></meter>${value(j)}</dd></div>`).join('')}</dl>`:''}
+   <h3>硬件规格</h3><dl class="detail-specs ${gpu?'detail-single':''}">${specs.map(j=>`<div><dt>${fields[j]}</dt><dd>${String(value(j)).replace(/ (\(.*\)|Boost:.*)$/,'<small>$1</small>')}</dd></div>`).join('')}</dl>
+   ${warning}<div class="detail-actions">${source(r,'NanoReview 来源')}<button onclick="this.closest('dialog').close()">关闭</button></div>`
+  drawBadge(pop.querySelector('canvas').getContext('2d'),r,0,0,216)
  }
  pop.querySelector('.close-x').onclick=()=>pop.close()
  pop.scrollTop=0
