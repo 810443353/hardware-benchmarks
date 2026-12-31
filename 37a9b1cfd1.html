@@ -488,6 +488,25 @@ async function copyComparison(button,rs,test){
  }
 }
 
+// A backdrop click targets the dialog itself, as does a click on its padding.
+function enableBackdropClose(dialog){
+ let start=null
+ function outside(e){
+  const r=dialog.getBoundingClientRect()
+  return e.target===dialog && (e.clientX<r.left || e.clientX>=r.right || e.clientY<r.top || e.clientY>=r.bottom)
+ }
+ dialog.addEventListener('pointerdown',e=>{
+  start=e.isPrimary && e.button===0 && outside(e)?[e.clientX,e.clientY]:null
+ })
+ const reset=()=>{start=null}
+ dialog.addEventListener('pointercancel',reset)
+ dialog.addEventListener('close',reset)
+ dialog.addEventListener('click',e=>{
+  if(start && outside(e) && Math.hypot(e.clientX-start[0],e.clientY-start[1])<10) dialog.close()
+  reset()
+ })
+}
+enableBackdropClose($('pop'))
 function details(rs){
  const pair=rs.length===2, pop=$('pop')
  const test=t%2?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(t?'2024':'2026')
