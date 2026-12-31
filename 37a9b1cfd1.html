@@ -99,6 +99,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-height:500px){#pop.comparison[open]{display:block;overflow:auto}.comparison .numbers{overflow:visible}}
 </style>
 <style>
+#copyImage{color:var(--accent);background:var(--soft);font-weight:bold}
 #forward{background:#087567;color:white;border-color:transparent;font-weight:bold}
 @media(max-width:520px){
  .comparison .tools-bottom{gap:4px;padding:8px 6px}
@@ -158,6 +159,104 @@ function render(){
  $('tray').innerHTML=picks.length?picks.map(r=>`<button title="移除 ${r[0]}" onclick="togglePick(${sets[t].indexOf(r)})"><strong>${r[0]}</strong></button>`).join('')+'<div class="tray-actions">'+clearButton+(picks.length===2?'<button class="view-pair" onclick="details(picks)">查看对比</button>':'<small>再选一款</small>')+'</div>':''
 }
 function togglePick(j){let r=sets[t][j];if(picks.includes(r))picks=picks.filter(x=>x!==r);else if(picks.length<2)picks.push(r);render()}
+// Draw the full comparison independently of the dialog's viewport and scroll offset.
+function comparisonCanvas(rs,test){
+ const pop=$('pop'), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
+ const style=getComputedStyle(pop), color=name=>style.getPropertyValue('--'+name).trim()
+ const ink=style.color, muted=color('muted'), tones=[color('a'),color('b')]
+ const rows=[...pop.querySelectorAll('.numbers .metric-row')]
+ const notes=[...pop.querySelectorAll('.power-note,.footnote:not(:first-of-type)')]
+ const font=(size,weight)=>{ctx.font=weight+' '+size+'px Arial,"Microsoft YaHei","PingFang SC",sans-serif'}
+ function wrap(text,max,size,weight){
+  font(size,weight)
+  const lines=['']
+  for(const word of text.match(/[a-zA-Z0-9()+.-]+|./gu)||[]){
+   if(ctx.measureText(lines.at(-1)+word).width>max)lines.push('')
+   lines[lines.length-1]+=word
+  }
+  return lines.map(s=>s.trim())
+ }
+ const titles=rs.map(r=>wrap(r[0],330,21,700))
+ const cardHeight=109+28*Math.max(...titles.map(lines=>lines.length))
+ const warnings=notes.map(el=>el.textContent.replace("⚠️ ","提示 · ").split(/(?<=。)(?=请)/).flatMap(part=>wrap(part,714,16,500)))
+ const h=86+cardHeight+64+46+rows.length*50+warnings.reduce((n,lines)=>n+lines.length*24+34,0)+68
+ canvas.width=1600;canvas.height=h*2
+ ctx.scale(2,2)
+ ctx.textBaseline='middle'
+ function box(x,y,w,height,fill,radius=0){
+  ctx.fillStyle=fill
+  ctx.beginPath()
+  if(radius&&ctx.roundRect)ctx.roundRect(x,y,w,height,radius)
+  else ctx.rect(x,y,w,height)
+  ctx.fill()
+ }
+ function text(value,x,y,size,fill=ink,weight=500,align='left',max=740){
+  font(size,weight)
+  ctx.fillStyle=fill;ctx.textAlign=align
+  ctx.fillText(value,x,y,max)
+ }
+ box(0,0,800,h,color('panel'))
+ text(names[t]+' 对比',28,44,26,ink,700)
+ text(test,772,44,16,muted,500,'right')
+ rs.forEach((r,i)=>{
+  const x=28+i*380,c=tones[i]
+  box(x,86,364,cardHeight,getComputedStyle(pop.querySelectorAll('.player')[i]).backgroundColor,16)
+  text((i?'B':'A')+' · '+r[1],x+17,112,16,c,700)
+  titles[i].forEach((line,j)=>text(line,x+17,145+j*28,21,ink,700,'left',330))
+  text(r[2],x+17,86+cardHeight-34,40,c,700)
+  text('综合评分',x+92,86+cardHeight-31,15,muted)
+ })
+ let y=86+cardHeight
+ text(pop.querySelector('.verdict').textContent,400,y+32,20,ink,700,'center')
+ y+=64
+ for(const lines of warnings){
+  const height=lines.length*24+20
+  box(28,y,744,height,color('warn'),10)
+  lines.forEach((line,i)=>text(line,43,y+22+i*24,16,color('ink'),500,'left',714))
+  y+=height+14
+ }
+ box(28,y,744,46,color('row'),8)
+ const xs=[42,302,503,681]
+ ;['指标','A · 基准','B','B 相对 A'].forEach((v,i)=>text(v,xs[i],y+23,16,tones[i-1]||muted,700,i?'center':'left'))
+ y+=46
+ rows.forEach(row=>{
+  Array.from(row.children).forEach((cell,i)=>{
+   text(cell.textContent,xs[i],y+25,i===1||i===2?19:16,getComputedStyle(cell).color,i?650:500,i?'center':'left',i===1||i===2?192:153)
+  })
+  y+=50
+  box(28,y,744,1,color('line'))
+ })
+ text('数据来源 · NanoReview',28,y+33,15,muted)
+ text($('note').textContent.match(/采集日期 [0-9-]+/)[0],772,y+33,15,muted,500,'right')
+ return canvas
+}
+async function copyComparison(button,rs,test){
+ button.disabled=true
+ button.textContent='复制中…'
+ let canvas
+ try{
+  canvas=comparisonCanvas(rs,test)
+  // Initiate the clipboard operation in the click event, before PNG encoding completes.
+  if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error()
+  const png=new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error()),'image/png'))
+  await navigator.clipboard.write([new ClipboardItem({'image/png':png})])
+  button.textContent='已复制'
+ }catch{
+  button.textContent='复制失败'
+  if(!button.isConnected||!$('pop').open)return
+  if(!canvas){alert('图片生成失败，请刷新后重试。');return}
+  const preview=document.createElement('dialog')
+  preview.innerHTML='<strong>浏览器未允许自动复制，请右键或长按图片，选择「复制图片」。</strong><img alt="硬件对比图" style="display:block;width:100%;margin:12px auto"><button>关闭</button>'
+  preview.querySelector('img').src=canvas.toDataURL('image/png')
+  preview.querySelector('button').onclick=()=>preview.close()
+  preview.onclose=()=>preview.remove()
+  document.body.append(preview)
+  preview.showModal()
+ }finally{
+  setTimeout(()=>{button.disabled=false;button.textContent='复制图片'},1400)
+ }
+}
+
 function details(rs){
  const pair=rs.length===2, pop=$('pop')
  const test=t%2?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(t?'2024':'2026')
@@ -181,7 +280,7 @@ function details(rs){
   <div class="metric-row labels"><small>指标</small><small>A · 基准</small><small>B</small><small>B 相对 A</small></div>
   <div class="numbers" tabindex="0">${metrics}<small class="footnote">${test} · 点击厂商名查看来源</small>${warning}</div>
   ${t>=2?`<small class="power-note">⚠️ 受散热能力和功耗设置影响，同款${t===2?'处理器':'显卡'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</small>`:''}
-  <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="forward" title="复制只展示这两款产品的短链接">转发对比</button></div></div>`
+  <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="copyImage" aria-live="polite" title="复制完整对比图到剪贴板">复制图片</button><button id="forward" title="复制只展示这两款产品的短链接">转发对比</button></div></div>`
   pop.querySelector('.close-x').onclick=()=>pop.close()
  }else{
   pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2></div><small>${test}</small><p><small>型号</small><b>${rs[0][0]}</b></p>${fields.map((f,j)=>'<p><small>'+f+'</small><b>'+fmt(rs[0][j+2])+'</b></p>').join('')}${warning}<div>${source(rs[0],'来源')}<button onclick="this.closest('dialog').close()">关闭</button></div>`
@@ -189,6 +288,7 @@ function details(rs){
  pop.scrollTop=0
  if(pair){
   $('swap').onclick=()=>details([...rs].reverse())
+  $('copyImage').onclick=e=>copyComparison(e.currentTarget,rs,test)
   $('forward').onclick=async e=>{
    const button=e.currentTarget
    const code=rs.map(r=>shareIds[t][sets[t].indexOf(r)].toString(36).padStart(3,'0')).join('')
