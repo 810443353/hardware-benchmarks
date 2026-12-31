@@ -48,7 +48,7 @@ body:has(dialog[open]){overflow:hidden}
 .comparison .bar,.comparison .tools-bottom{padding:14px 20px;justify-content:space-between;flex-shrink:0}
 .comparison h2{font-size:19px;margin:0}
 .comparison button{padding:8px 12px;font-size:13px}
-.comparison .close-x{font-size:22px;width:34px;height:34px;padding:0;border:0;background:var(--row);line-height:1}
+#pop .close-x{font-size:22px;width:34px;height:34px;padding:0;border:0;background:var(--row);line-height:1}
 .comparison .versus{display:grid;grid-template-columns:1fr 1fr;padding:0 20px;gap:12px;flex-shrink:0}
 .comparison .player{--tone:var(--a);min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border:1px solid color-mix(in srgb,var(--tone) 32%,transparent);background:color-mix(in srgb,var(--tone) 8%,var(--panel));border-radius:13px;height:100%}
 
@@ -126,6 +126,26 @@ body:has(dialog[open]){overflow:hidden}
  #list th:nth-child(3){font-size:11px;padding-inline:1px}
  #list .model{--badge:28px;column-gap:5px}
  #list :is(td,th){padding-inline:4px}
+}
+@font-face{font-family:Inter;src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+:root{--model-font:Inter,system-ui,sans-serif;--score-font:"JetBrains Mono",monospace}
+#list .model b,.player strong,#pop p:first-of-type b,#tray>button strong{font-family:var(--model-font);font-weight:600;letter-spacing:-.015em}
+#list .model small{font-weight:400;letter-spacing:0}
+#list td i,#list td div,#list td:nth-child(4),#list td:nth-child(5),#pop p:not(:first-of-type) b,.player .rating b,.metric-row b,.metric-row output{font-family:var(--score-font)}
+#list td div{font-size:20px;line-height:1.16}
+#list td div span{min-width:0}
+#pop p{grid-template-columns:26% minmax(0,1fr)}
+#pop .detail-actions{justify-content:space-between}
+@media(max-width:760px){
+ #list .model b{font-size:14px}
+ #list .model small{font-size:12px}
+ #list td div{font-size:18px}
+ #list th{font-weight:500}
+}
+@media(max-width:380px){
+ #list td div{font-size:16px}
+ #list .model b{font-size:13px}
 }
 #copyImage{color:var(--accent);background:var(--soft);font-weight:bold}
 #forward{background:#087567;color:white;border-color:transparent;font-weight:bold}
@@ -422,6 +442,7 @@ function details(rs){
  const test=t%2?'3DMark Time Spy · Geekbench OpenCL':'Cinebench '+(t?'2024':'2026')
  const warning=rs.some(r=>key(r).includes('spark'))?'<small class="footnote">SPARK 的来源表厂商标注存在冲突，按产品链接归入 NVIDIA，分数仅供参考。</small>':''
  const source=(r,label)=>`<a target="_blank" rel="noopener" href="https://nanoreview.net${r.at(-1)}" title="查看 ${r[0]} 的数据来源">${label}${pair?'':' ↗'}</a>`
+ const closeX='<button class="close-x" aria-label="关闭" autofocus>×</button>'
  pop.classList.toggle('comparison',pair)
  pop.setAttribute('aria-label',names[t]+(pair?' 对比':' 详情'))
  if(pair){
@@ -441,17 +462,17 @@ function details(rs){
    const text=delta===null?'—':delta===0?'持平':(delta>0?'+':'−')+Math.abs(delta).toFixed(1)+'%'
    return `<div class="metric-row"><small>${label}</small><b class="${numeric&&x>y?'win':''}">${fmt(x)}</b><b class="${numeric&&y>x?'win':''}">${fmt(y)}</b><output class="${delta>0?'up':delta<0?'down':''}">${text}</output></div>`
   }).join('')
-  pop.innerHTML=`<div class="bar"><h2>${names[t]} 对比</h2><button class="close-x" aria-label="关闭" autofocus>×</button></div>
+  pop.innerHTML=`<div class="bar"><h2>${names[t]} 对比</h2>${closeX}</div>
   <div class="versus">${cards}</div><div class="verdict">${headline}</div>
   <div class="metric-row labels"><small>指标</small><small>A · 基准</small><small>B</small><small>B 相对 A</small></div>
   <div class="numbers" tabindex="0">${metrics}<small class="footnote">${test} · 点击型号查看来源</small>${warning}</div>
   ${t>=2?`<small class="power-note">⚠️ 受散热能力和功耗设置影响，同款${t===2?'处理器':'显卡'}在不同笔记本上的性能可能不同。请以具体机型的实测结果为准。</small>`:''}
   <div class="tools-bottom">${clearButton}<div><button id="swap">⇄ 交换位置</button><button id="copyImage" aria-live="polite" title="复制完整对比图到剪贴板">复制图片</button><button id="forward" title="复制只展示这两款产品的短链接">转发对比</button></div></div>`
   pop.querySelectorAll('.player canvas').forEach((canvas,i)=>drawBadge(canvas.getContext('2d'),rs[i],0,0,canvas.width))
-  pop.querySelector('.close-x').onclick=()=>pop.close()
  }else{
-  pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2></div><small>${test}</small><p><small>型号</small><b>${rs[0][0]}</b></p>${fields.map((f,j)=>'<p><small>'+f+'</small><b>'+fmt(rs[0][j+2])+'</b></p>').join('')}${warning}<div>${source(rs[0],'来源')}<button onclick="this.closest('dialog').close()">关闭</button></div>`
+  pop.innerHTML=`<div class="pair-head"><h2>${names[t]} 详情</h2>${closeX}</div><small>${test}</small><p><small>型号</small><b>${rs[0][0]}</b></p>${fields.map((f,j)=>'<p><small>'+f+'</small><b>'+fmt(rs[0][j+2])+'</b></p>').join('')}${warning}<div class="detail-actions">${source(rs[0],'来源')}<button onclick="this.closest('dialog').close()">关闭</button></div>`
  }
+ pop.querySelector('.close-x').onclick=()=>pop.close()
  pop.scrollTop=0
  if(pair){
   $('swap').onclick=()=>details([...rs].reverse())
