@@ -1,6 +1,6 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>常见硬件跑分榜单</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#152033;font:14px Arial,"Noto Sans CJK SC",sans-serif}main,nav{width:min(1080px,94%);margin:auto}header{background:white;border-bottom:1px solid #e4e8ee}nav,aside,form,div{display:flex;align-items:center;gap:12px}nav{height:68px;font-size:22px}small,footer{color:#627087;font-size:13px}nav small{margin-left:auto}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#152033;font:14px var(--ui-font)}main,nav{width:min(1080px,94%);margin:auto}header{background:white;border-bottom:1px solid #e4e8ee}nav,aside,form,div{display:flex;align-items:center;gap:12px}nav{height:68px;font-size:22px}small,footer{color:#627087;font-size:13px}nav small{margin-left:auto}
 section{background:linear-gradient(110deg,#101b30 42%,#163844);color:white;margin:24px 0 18px;padding:28px 34px;border-radius:18px;position:relative;overflow:hidden}section svg{position:absolute;right:0;top:0;height:100%}h1{font-size:34px;margin:8px 0}section b{font-size:11px;letter-spacing:2px;color:#5bf1cb}section div{color:#c5d2df}button,input,select{font:inherit;color:inherit;border:1px solid #dfe5ed;background:white;border-radius:9px;padding:10px 14px;cursor:pointer}button:hover{border-color:#079d82}aside button{flex:1;font-weight:bold;padding:15px 0;font-size:16px}aside .active{background:#142238;color:white}aside .active:before{content:'● ';color:#5bf1cb}article{margin-top:18px;border-radius:16px;background:white;border:1px solid #e2e7ef;overflow:hidden}form{padding:18px 22px}input{width:240px;cursor:text}#brand{margin-left:auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th{background:#f6f8fb;color:#5a6981;font-weight:500;font-size:13px}td,th{padding:12px 15px;border-bottom:1px solid #ecf0f5}td{font-size:16px}tr>:nth-child(2),tr>:nth-child(3){text-align:left}tr>:first-child,tr>:last-child{text-align:center;width:9%}tr>:nth-child(2){width:29%}tr>:nth-child(3){width:24%}td small{display:block;margin-top:4px}td button{font-size:13px;padding:6px 10px;white-space:nowrap}.on{background:#dcfaf1;color:#037764}i{display:inline-block;width:29px;font:bold 14px/28px Arial;color:#748199;border-radius:8px}tr:nth-child(1) i{background:#ffedbb;color:#966100}tr:nth-child(2) i{background:#e4eaf3;color:#4d6078}tr:nth-child(3) i{background:#fce4d3;color:#a55521}span{width:74%;background:#edf1f6;border-radius:8px}span b{display:block;height:9px;border-radius:8px;background:linear-gradient(90deg,#0aaa91,#4bdab6)}td div{font-size:18px;font-weight:bold}footer{line-height:2;margin:16px 0 50px}a{color:#007865}dialog{width:min(440px,95%);border:none;border-radius:16px;padding:25px;color:inherit}dialog::backdrop{background:#101a3066}dialog p{display:flex;justify-content:space-between}#compare{background:#087e70;color:white}#compare:disabled{background:#eef2f6;color:#627087}tr:hover td{background:#f8fcfb}
 @media(max-width:760px){section{padding:20px;margin:15px 0}section svg{opacity:.18;right:-90px}h1{font-size:25px}section div{font-size:12px}nav{height:58px}aside{gap:4px}aside button{font-size:12px}form{flex-wrap:wrap;padding:12px;gap:6px}input{width:100%}form button,select{font-size:12px;padding:8px}#brand{margin:0 auto 0 0}td,th{padding:12px 6px;font-size:12px}tr>:nth-child(4),tr>:nth-child(5){display:none}tr>:nth-child(2){width:43%}td button{font-size:11px;padding:6px}td div{font-size:15px;flex-direction:column;align-items:start;gap:4px}span{width:95%}span b{height:5px}}
 </style>
@@ -129,7 +129,11 @@ body:has(dialog[open]){overflow:hidden}
 }
 @font-face{font-family:Inter;src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
-:root{--model-font:Inter,system-ui,sans-serif;--score-font:"JetBrains Mono",monospace}
+:root{
+ --ui-font:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;
+ --model-font:Inter,var(--ui-font);
+ --score-font:"JetBrains Mono",var(--ui-font)
+}
 #list .model b,.player strong,#tray>button strong{font-family:var(--model-font);font-weight:600;letter-spacing:-.015em}
 #list .model small{font-weight:400;letter-spacing:0}
 #list td i,#list td div,#list td:nth-child(4),#list td:nth-child(5),.player .rating b,.metric-row b,.metric-row output{font-family:var(--score-font)}
@@ -365,7 +369,8 @@ function comparisonCanvas(rs,test){
  const ink=style.color, muted=color('muted'), tones=[color('a'),color('b')]
  const rows=[...pop.querySelectorAll('.numbers .metric-row')]
  const notes=[...pop.querySelectorAll('.power-note,.footnote:not(:first-of-type)')]
- const font=(size,weight)=>{ctx.font=weight+' '+size+'px Arial,"Microsoft YaHei","PingFang SC",sans-serif'}
+ const uiFont=style.getPropertyValue('--ui-font').trim()
+ const font=(size,weight)=>{ctx.font=weight+' '+size+'px '+uiFont}
  function wrap(text,max,size,weight){
   font(size,weight)
   const lines=['']
